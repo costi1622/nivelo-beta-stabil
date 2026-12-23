@@ -12,7 +12,7 @@
 <html lang="ro">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#12242E">
 <!-- Politica de securitate a conținutului. Rolul principal aici NU e blocarea
      scripturilor injectate (asta o face escaparea, iar handlerele inline din
@@ -198,6 +198,40 @@ html.gata #banner, html.gata .chip{ transition:background-color .2s ease, color 
 .btn:active, #quick button:active, #tabs button:active, .chip:active,
 .foodhit:active, .ev:active, .mrow:active{ transform:scale(.97) }
 .btn, #quick button, .chip, .foodhit, .ev, .mrow{ transition:transform .09s ease-out }
+
+/* ===== CA O APLICAȚIE, NU CA O PAGINĂ (v2.14) =====
+   Gesturile care trădează o pagină web: tragi în jos și se reîncarcă, ții apăsat și se
+   selectează textul, mărești cu două degete și bara de jos pleacă de la locul ei. Câmpurile,
+   raportul și textele de copiat rămân selectabile. Mărirea cu degetele e oprită doar în
+   aplicația instalată; textul se mărește din Afișare & text. */
+html,body{overscroll-behavior-y:none}
+#sheet,#sheet2{overscroll-behavior:contain}
+body{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
+input,textarea,#report,.selectabil,.selectabil *{-webkit-user-select:text; user-select:text}
+html.instalata body{touch-action:pan-x pan-y}
+/* cu tastatura ridicată, bara de jos nu stă călare pe ea */
+html.tastatura #tabs{display:none}
+html.tastatura #sheet,html.tastatura #sheet2{max-height:96vh}
+/* „Salvează" rămâne la vedere, deasupra tastaturii, oricât de lungă e fereastra */
+#sheet[data-tip] > .btn-p{position:sticky; bottom:-10px; z-index:2; box-shadow:0 10px 0 var(--card)}
+/* bara de sus spune pe ce ecran ești */
+#topbar .titlu{font-weight:800; font-size:19px; line-height:1; letter-spacing:-.1px; display:inline-block; animation:titluIntra .22s ease-out}
+@keyframes titluIntra{from{opacity:0; transform:translateY(5px)}}
+#topbar:not([data-v="today"]) .who{display:none}
+/* „Sari la": un buton cu ziua scrisă românește; calendarul telefonului se deschide la atingere */
+.hdsel{position:relative; flex:1; min-width:140px; min-height:44px; display:flex; align-items:center; gap:9px; padding:0 13px; border:1.5px solid var(--line); border-radius:12px; background:var(--card); font-size:calc(14px*var(--fs)); font-weight:600}
+.hdsel svg{flex:none; color:var(--petrol)}
+.hdsel.gol{color:var(--ink-soft)}
+.hdsel .inp{position:absolute; inset:0; width:100%; height:100%; min-width:0; padding:0; opacity:0; cursor:pointer}
+.hdsel:focus-within{outline:2px solid var(--petrol); outline-offset:2px}
+/* cele cinci butoane de oră încap pe un rând; la text mărit se rup ca înainte */
+.frow.cand .chips{gap:6px}
+.frow.cand .chip{flex:1 1 auto; padding:7px 6px; font-size:calc(13px*var(--fs)); white-space:nowrap; text-align:center; justify-content:center}
+/* tema întunecată: butonul principal avea text alb pe turcoaz deschis (contrast 2,7), iar
+   butonul ales se deosebea doar prin contur (regula lui .chip o bătea pe cea a lui .chip.on) */
+html[data-theme="dark"] .btn.btn-p:not(.panou .btn-p){background:#17807D}
+html[data-theme="dark"] .chip.on{background:#17807D; border-color:#17807D; color:#fff}
+.politica section{margin:0 0 16px} .politica h2{font-size:calc(15px*var(--fs)); margin:0 0 6px} .politica p{margin:0 0 9px} .politica ul{margin:0 0 9px; padding-left:20px} .politica li{margin-bottom:6px}
 
 /* ecranul de deschidere (v2.5) — vezi #intro în <body> */
 #intro{position:fixed; inset:0; z-index:9999; background:#0D5C61; display:flex; align-items:center; justify-content:center; pointer-events:none; transition:opacity .3s ease, transform .3s ease}
@@ -1217,6 +1251,7 @@ div[data-noapte]{color:var(--ink); color-scheme:dark}   /* și câmpurile native
   <path d="M227.84512 278.012928 q -5.6309759999999995 18.76992 1.876992 35.662848" fill="none" stroke="#0D5C61" stroke-opacity=".35" stroke-width="8.446463999999999" stroke-linecap="round"/></svg></div>
 <script>
 (function(){
+  try{ if((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true) document.documentElement.classList.add('instalata'); }catch(e){}
   var el=document.getElementById('intro'); if(!el) return;
   var vrea=false;
   try{
@@ -1264,7 +1299,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   </div>
 </noscript>
 
-<header id="topbar">
+<header id="topbar" data-v="today">
   <div class="brand">Nive<span>lo</span></div>
   <div class="who" id="whoami"></div>
 </header>
@@ -1362,8 +1397,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <button class="mrow" onclick="shUpdate()"><span class="ico" aria-hidden="true" style="--mc:#3E9E6B"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.4 12a7.4 7.4 0 0 1-12.8 5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" opacity=".7"/><path d="M4.6 12a7.4 7.4 0 0 1 12.8-5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M18.6 3.4v4.4h-4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.4 20.6v-4.4h4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg></span><span>Adu versiunea nouă<small>Dacă tocmai a apărut o actualizare și încă nu a ajuns la tine</small></span></button>
       <button class="mrow" onclick="shDiag()"><span class="ico" aria-hidden="true" style="--mc:#6B7A85"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.6 4.8a5 5 0 0 1-6.6 6.4l-6.6 6.6a2 2 0 1 1-2.8-2.8l6.6-6.6a5 5 0 0 1 6.4-6.6l-3 3 .6 2.4 2.4.6z" fill="#fff"/><circle cx="5" cy="19" r=".9" fill="currentColor"/></svg></span><span>Diagnostic tehnic<small>Starea instalării, util dacă ceva nu merge</small></span></button>
     </div>
-    <p class="muted" style="padding:0 6px">Nivelo v2.13.1 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
-      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.13.1%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
+    <p class="muted" style="padding:0 6px">Nivelo v2.14.1 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
+      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.14.1%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
   </section>
 </main>
 
@@ -1427,7 +1462,7 @@ var PORNIT = false, ULTIMA_EROARE = null;
         + '<p style="margin:0 0 6px">1. Închide complet aplicația și redeschide-o.</p>'
         + '<p style="margin:0 0 16px">2. Dacă tot nu merge, scrie-mi. Îmi trimiți textul de mai jos și îmi spui ce făceai când s-a întâmplat.</p>'
         + '<p style="font-family:monospace;font-size:12.5px;background:#12242E;color:#E8F0F1;padding:11px 13px;border-radius:10px;'
-        + 'word-break:break-word;margin:0 0 16px">' + String(txt).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }) + '</p>'
+        + 'word-break:break-word;user-select:text;-webkit-user-select:text;margin:0 0 16px">' + String(txt).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }) + '</p>'
         + '<a href="mailto:hello.nivelo@gmail.com?subject=' + encodeURIComponent('Nivelo — aplicația nu pornește')
         + '&body=' + encodeURIComponent('Salut Costi,\n\nAplicația nu pornește. Eroarea:\n' + txt + '\n\nCe făceam când s-a întâmplat:\n')
         + '" style="display:block;text-align:center;background:#0E7C7B;color:#fff;text-decoration:none;font-weight:800;'
@@ -1452,7 +1487,7 @@ var PORNIT = false, ULTIMA_EROARE = null;
 })();
 
 /* ================= STOCARE ================= */
-const APP_VER='v2.13.1';
+const APP_VER='v2.14.1';
 /* Android citește manifestul — numele, iconița, scurtăturile — o singură dată, la
    instalare, și îl păstrează așa până la reinstalare. Codul se actualizează singur,
    configurarea nu. De aceea ținem minte când s-a schimbat ultima dată configurarea:
@@ -1574,6 +1609,9 @@ function freshState(){
 function codeaza(st){
   const dict=[], idx=new Map();
   const di=t=>{ const k=String(t); if(!idx.has(k)){ idx.set(k, dict.length); dict.push(k); } return idx.get(k); };
+  /* Locul 0 din dicționar e rezervat textului gol: la mese, nota 0 înseamnă „fără notă", deci o
+     notă care nimerea prima în dicționar se pierdea la salvare. Formatul rămâne același. */
+  di('');
   let prev=0;
   const e=[];
   for(const ev of st.events){
@@ -2012,8 +2050,11 @@ function cuZileInUrma(n, dela){
    aleasă e întotdeauna întreagă. `to` e exclusiv; `cuAzi` spune care variantă e. */
 function fereastraPerioadei(n, d0){
   const azi=d0.getTime();
-  const cuAzi=S.events.some(e=>e.type==='gluc' && e.ts>=azi);
-  return cuAzi ? {from:cuZileInUrma(n-1, d0), to:Infinity, cuAzi:true}
+  /* v2.14: perioada se termină odată cu ziua de azi. Înainte era deschisă la capăt, deci o
+     intrare cu data greșită (alt an) intra în toate cifrele. */
+  const maine=cuZileInUrma(-1, d0);
+  const cuAzi=S.events.some(e=>e.type==='gluc' && e.ts>=azi && e.ts<maine);
+  return cuAzi ? {from:cuZileInUrma(n-1, d0), to:maine, cuAzi:true}
                : {from:cuZileInUrma(n, d0),   to:azi,      cuAzi:false};
 }
 function dKey(ts){ const d=new Date(ts); return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate()); }
@@ -2158,25 +2199,51 @@ function bandPct(counts){
 function median(a){ if(!a.length) return 0; const b=[...a].sort((x,y)=>x-y); const m=Math.floor(b.length/2);
   return b.length%2 ? b[m] : (b[m-1]+b[m])/2; }
 function med(vals){ const v=vals.filter(x=>x>0); return v.length? Math.round(median(v)) : '—'; }
+/* v2.14: dozele se notează din jumătate în jumătate de unitate, deci mediana lor se arată cu
+   o zecimală. Rotunjită la întreg, „5,5 U" apărea ca 6, iar raportul scria 5,5. */
+function medU(vals){ const v=vals.filter(x=>x>0); return v.length? fmtN(median(v)) : '—'; }
+const MASA_LEGATA=45*60000, BOLUS_APROAPE=45*60000;
 function computeICR(evs){
-  /* Perechem fiecare masă (HC>0) cu bolusul cel mai apropiat de tip 'bolus' (±25 min).
-     Ce rămâne nepereche NU e o eroare: e masă fără insulină notată aproape în timp, sau
-     doză împărțită în două. Dar e mult — pe un jurnal real, aproape jumătate — și până
-     acum dispărea tăcut. Îl numărăm și îl spunem. */
-  const meals=evs.filter(e=>e.type==='meal'&&(e.meal.hc||0)>0);
-  const bol=evs.filter(e=>e.type==='ins'&&e.ins.kind==='bolus');
-  const used=new Set(), byPart={};
-  let fara=0;
-  meals.forEach(m=>{
-    let best=-1, bd=26*60000;
-    bol.forEach((b,i)=>{ if(used.has(i))return; const d=Math.abs(b.ts-m.ts); if(d<bd){bd=d;best=i;} });
-    if(best>=0 && bd<=25*60000){ const u=bol[best].ins.u; used.add(best);
-      if(u>0 && m.meal.hc>=5 && m.meal.hc<=200){ const p=daypart(m.ts).replace(' / noaptea','');
-        (byPart[p]=byPart[p]||[]).push(m.meal.hc/u); } }
-    else fara++;
+  /* v2.14. Masa e tot ce s-a mâncat împreună: intrările cu HC aflate la cel mult 45 de minute
+     una de alta (aceeași regulă ca „Total masă"). Bolusul e tot ce s-a făcut pentru ea: fiecare
+     doză „la masă" merge la cea mai apropiată intrare, dacă e la cel mult 45 de minute.
+     Fereastra a fost 25 până la v2.14. Pe jurnalul real, multe doze sunt notate la 15–45 de minute
+     după masă, deci aproape jumătate dintre mese rămâneau fără bolus. După 45 nu se mai câștigă
+     aproape nimic (la 60, o singură masă în plus pe 90 de zile).
+     Raportul = toți carbohidrații / toate unitățile.
+
+     Până la v2.13 se lega o intrare de o doză. Pâine 60 g + desert 30 g după 10 minute, cu un
+     bolus de 6 U pentru amândouă, ieșea 60/6 = 10, iar desertul apărea „fără bolus". Raportul
+     adevărat e 90/6 = 15. La fel, un bolus împărțit în două număra doar una dintre doze. */
+  const mese=evs.filter(e=>e.type==='meal'&&(e.meal.hc||0)>0).sort((a,b)=>a.ts-b.ts);
+  const grupuri=[], alCui=[];
+  mese.forEach((m,i)=>{
+    if(!i || m.ts-mese[i-1].ts>MASA_LEGATA) grupuri.push({ts:m.ts, hc:0, u:0});
+    const g=grupuri[grupuri.length-1]; g.hc+=m.meal.hc; alCui.push(g);
   });
-  byPart._meta={ mese:meals.length, fara, bolusNefolosite:bol.length-used.size };
+  let bolusNefolosite=0;
+  evs.forEach(b=>{
+    if(b.type!=='ins' || b.ins.kind!=='bolus') return;
+    let best=-1, bd=BOLUS_APROAPE+1;
+    mese.forEach((m,i)=>{ const d=Math.abs(b.ts-m.ts); if(d<bd){ bd=d; best=i; } });
+    if(best<0) bolusNefolosite++; else alCui[best].u+=b.ins.u;
+  });
+  const byPart={}; let fara=0;
+  grupuri.forEach(g=>{
+    if(!(g.u>0)){ fara++; return; }
+    if(g.hc<5 || g.hc>200) return;
+    const p=daypart(g.ts).replace(' / noaptea',''); (byPart[p]=byPart[p]||[]).push(g.hc/g.u);
+  });
+  byPart._meta={ mese:grupuri.length, fara, bolusNefolosite };
   return byPart;
+}
+/* v2.14.1: bazala de seară făcută după miezul nopții ține de ziua care s-a încheiat. După data
+   din calendar, 00:08 și 23:23 în aceeași zi arătau ca o doză dublă (38 U), iar seara dinainte
+   ca o zi fără bazală. Ziua bazalei începe la 05:00. */
+const BAZ_ZI=5*3600000;
+function bazaleZile(de, pana){
+  return S.events.filter(e=>e.type==='ins' && e.ins.kind==='bazala' && e.ts-BAZ_ZI>=de && e.ts-BAZ_ZI<pana)
+    .map(e=>({zi:dKey(e.ts-BAZ_ZI), ts:e.ts-BAZ_ZI, u:e.ins.u}));
 }
 /* Sub acest prag, o mediană spune mai mult despre întâmplare decât despre tipar.
    ISF-ul avea de mult un prag; ICR-ul afișa o cifră și de la o singură pereche. */
@@ -2189,11 +2256,14 @@ function computeISF(evs){
     const before=gl.filter(g=>c.ts-g.ts>=0 && c.ts-g.ts<=30*60000);
     const after=gl.filter(g=>g.ts-c.ts>=2*3600000 && g.ts-c.ts<=4*3600000);
     if(!before.length||!after.length) return;
-    const gb=before.reduce((a,b)=>c.ts-a.ts<c.ts-b.ts?a:b).gluc.v;
+    const inainte=before.reduce((a,b)=>c.ts-a.ts<c.ts-b.ts?a:b), gb=inainte.gluc.v;
     const aft=after.reduce((a,b)=>a.ts<b.ts?a:b);
     const ga=aft.gluc.v;
-    const food=evs.some(e=>e.ts>c.ts&&e.ts<aft.ts&&e.type==='meal');
-    const ins=evs.some(e=>e.ts>c.ts&&e.ts<=aft.ts&&e.type==='ins');
+    /* v2.14: „curată" se judecă între cele DOUĂ glicemii, nu de la corecție încolo. Orele au
+       precizie de un minut, deci o masă sau un bolus notate odată cu corecția aveau exact
+       aceeași oră și treceau neobservate: toată scăderea era pusă pe seama corecției. */
+    const food=evs.some(e=>e.ts>=inainte.ts&&e.ts<aft.ts&&e.type==='meal');
+    const ins=evs.some(e=>e!==c&&e.ts>=inainte.ts&&e.ts<=aft.ts&&e.type==='ins');
     if(food||ins){ dirty++; return; }
     const drop=gb-ga;
     /* Se rețin doar corecțiile după care glicemia a scăzut. Cele după care a crescut sau a
@@ -2259,6 +2329,14 @@ function momentBara(){
        // v2.12.2: iconița „Azi" din bara de jos e lună seara și noaptea (aceleași ore ca nuanța barei de sus)
        const b=document.querySelector('#tabs button[data-v="today"]'); if(b) b.classList.toggle('luna', m==='noapte'); }catch(e){}
 }
+/* Butonul „înapoi" (v2.14), ca în aplicațiile Android: de pe orice ecran duce întâi la Azi,
+   iar de pe Azi anunță că încă o apăsare închide aplicația. Până acum ieșea direct, de oriunde. */
+var TAB_ON=false;      // var: go() poate fi chemat la pornire, înaintea altor declarații
+const TITLURI={hist:'Istoric', foods:'Alimente', stats:'Statistici', more:'Mai mult'};
+function titluEcran(v){
+  const t=$('topbar'), b=t && t.querySelector && t.querySelector('.brand'); if(!b || t.dataset.v===v) return;
+  t.dataset.v=v; b.innerHTML = TITLURI[v] ? '<span class="titlu" style="color:#fff">'+TITLURI[v]+'</span>' : 'Nive<span>lo</span>';
+}
 function go(v){
   const ordine=['today','hist','foods','stats','more'];
   const deLa=ECRAN_CURENT, i0=ordine.indexOf(deLa), i1=ordine.indexOf(v);
@@ -2303,7 +2381,10 @@ function go(v){
   if(v==='more') renderMore();
   // pe „Mai mult", panoul de stare spune deja tot despre backup: îndemnul de sus ar fi a doua oară
   const bn=$('banner'); if(bn) bn.classList.toggle('pemore', v==='more');
-  window.scrollTo(0,0);
+  // atingi tabul pe care ești deja: lista urcă lin, ca în orice aplicație
+  if(deLa===v && window.scrollY>0 && !miscareRedusa()) window.scrollTo({top:0, behavior:'smooth'}); else window.scrollTo(0,0);
+  titluEcran(v);
+  if(v!=='today' && !TAB_ON && !HIST_ON){ try{ history.pushState({tab:1},''); TAB_ON=true; }catch(e){} }
   // ținem minte unde ești, ca un refresh să te lase pe aceeași pagină.
   // sessionStorage: se pierde la închiderea aplicației, deci o redeschidere pornește de la Azi.
   try{ sessionStorage.setItem('nivelo_view', v); }catch(e){}
@@ -2328,7 +2409,15 @@ function lockScroll(on){
     window.scrollTo(0,SCROLL_Y);
   }
 }
+/* Bara de stare a telefonului ține culoarea barei de sus, și în tema întunecată, și cu o
+   fereastră deschisă peste ea (voalul e 45% din cerneală). */
+function culoareBara(){
+  const m=document.querySelector('meta[name="theme-color"]'); if(!m || !m.setAttribute) return;
+  const intunecat=document.documentElement.dataset.theme==='dark';
+  m.setAttribute('content', !intunecat ? '#12242E' : anySheet() ? '#0E1B23' : '#0A141A');
+}
 function syncLock(){
+  culoareBara();
   lockScroll($('veil').classList.contains('on') || $('veil2').classList.contains('on'));
 }
 /* Butonul „înapoi" al telefonului trebuie să închidă fereastra deschisă, nu să
@@ -2348,7 +2437,12 @@ window.addEventListener('popstate', ()=>{
   if(IGNORE_POP){ IGNORE_POP=false; return; }
   if($('veil2').classList.contains('on')) closeSheet2UI();
   else if($('veil').classList.contains('on')) closeSheetUI();
-  else { HIST_ON=false; return; }              // nimic deschis: lăsăm sistemul să facă ce vrea
+  else {                                       // nimic deschis
+    HIST_ON=false;
+    if(TAB_ON){ TAB_ON=false;
+      if(ECRAN_CURENT!=='today') go('today'); else toast('Încă o dată înapoi ca să ieși'); }
+    return;
+  }
   if(anySheet()){ try{ history.pushState({nv:1},''); }catch(e){ HIST_ON=false; } }
   else HIST_ON=false;
 });
@@ -2652,8 +2746,13 @@ function closeSheet2(){ closeSheet2UI(); syncHist(); redaFocus($('sheet2')); }
    Pentru grupurile de butoane-chip (Insulină, Scop, Tip) nu există un câmp de
    legat, așa că grupul primește un nume prin aria-labelledby. */
 let ARIA_N=0;
+const CAMP_CU_ENTER=['gv','uv','nkg','nlab'];   // un singur număr: „Gata" de pe tastatură salvează
 function legaEtichete(root){
   root=root||document;
+  /* fără bara de completare automată a browserului deasupra tastaturii (parole, carduri, adrese) */
+  root.querySelectorAll('input,textarea').forEach(i=>{ if(i.type==='file') return;
+    if(!i.hasAttribute('autocomplete')) i.setAttribute('autocomplete','off');
+    if(CAMP_CU_ENTER.includes(i.id)) i.setAttribute('enterkeyhint','done'); });
   root.querySelectorAll('.frow').forEach(rand=>{
     const lab=rand.querySelector('label'); if(!lab) return;
     const camp=rand.querySelector('input[id], textarea[id], select[id]');
@@ -2686,6 +2785,25 @@ function sincronizeazaChips(root){
    ferestrele care își pun singure focusul pe un câmp anume (glicemie, unități) după
    250 ms. La închidere îl dăm înapoi de unde a plecat, altfel ar cădea la începutul
    paginii și omul ar trebui să tabuleze din nou până unde era. */
+document.addEventListener('keydown', ev=>{
+  if(ev.key!=='Enter' || !ev.target || !CAMP_CU_ENTER.includes(ev.target.id)) return;
+  const b=$('sheet').querySelector('.btn-p'); if(b){ ev.preventDefault(); b.click(); }
+});
+/* Meniul „Deschide în Chrome / Copiază linkul" de la apăsare lungă nu are ce căuta aici. */
+document.addEventListener('contextmenu', ev=>{
+  const t=ev.target; if(!t || !t.closest || t.closest('input,textarea,.selectabil,#report')) return;
+  if(window.matchMedia && matchMedia('(pointer:coarse)').matches) ev.preventDefault();
+});
+/* Tastatura micșorează pagina (interactive-widget=resizes-content), deci ferestrele stau
+   deasupra ei. O recunoaștem după înălțime, doar cât scrii într-un câmp. */
+let INALT_MAX=0, LAT_MAX=0;
+function vedeTastatura(){
+  if(innerWidth!==LAT_MAX){ LAT_MAX=innerWidth; INALT_MAX=0; }
+  INALT_MAX=Math.max(INALT_MAX, innerHeight);
+  const a=document.activeElement, scrie=!!a && /^(INPUT|TEXTAREA)$/.test(a.tagName);
+  document.documentElement.classList.toggle('tastatura', scrie && innerHeight<INALT_MAX*0.75);
+}
+window.addEventListener('resize', vedeTastatura); vedeTastatura();
 const FOCUS_INAINTE={};
 function preiaFocus(foaie){
   const a=document.activeElement;
@@ -2807,7 +2925,15 @@ function readTimeCampuri(id){
   if(!dv||!tv) return null;
   return new Date(dv+'T'+tv).getTime();
 }
+/* v2.14: o oră din viitor e aproape sigur o dată greșită, iar intrarea ar ajunge „ultima
+   glicemie" și ar strica perioadele. Două minute de toleranță, pentru ceasuri nepotrivite. */
+let ORA_VIITOR=false;
 function readTime(id){
+  const t=citesteOra(id); ORA_VIITOR = !!t && t>Date.now()+2*60000;
+  return ORA_VIITOR ? null : t;
+}
+function mesajOra(){ return ORA_VIITOR ? 'Data și ora sunt în viitor' : 'Verifică data și ora'; }
+function citesteOra(id){
   // intrare nouă cu un buton relativ ales: ora se ia acum, la salvare (vezi `timeRow`)
   const rand=$(''+id+'cand');
   /* Dacă data sau ora din câmpuri au fost schimbate de altcineva decât butoanele (de
@@ -2829,7 +2955,7 @@ function readTime(id){
    a apăsa „Salvează". Deasupra, ca reper, ultima glicemie și de când e.
    Strict o oglindă a ce tastezi: aceleași praguri și culori ca în restul aplicației. */
 function ultimaGlicemieText(){
-  let l=null; for(let i=S.events.length-1;i>=0;i--){ if(S.events[i].type==='gluc'){ l=S.events[i]; break; } }
+  let l=null; for(let i=S.events.length-1;i>=0;i--){ if(S.events[i].type==='gluc' && S.events[i].ts<cuZileInUrma(-1)){ l=S.events[i]; break; } }
   if(!l) return '';
   return `<p class="foaiectx">Ultima: <b class="num" style="color:${rangeInk(l.gluc.v)}">${l.gluc.v}</b> mg/dl · ${esc(vechimeText(l))}</p>`;
 }
@@ -2979,7 +3105,7 @@ function zboaraInCadran(de, val, nid){
 function okGluc(id){
   const v=readNum('gv'), ts=readTime('g');
   if(!v||v<20||v>900){ toast('Glicemia trebuie să fie între 20 și 900 mg/dl'); return; }
-  if(!ts){ toast('Verifică data și ora'); return; }
+  if(!ts){ toast(mesajOra()); return; }
   let nid=id;
   if(id){ const e=S.events.find(x=>x.id===id); e.ts=ts; e.gluc={v,src:chipVal('gsrc')}; }
   else { nid=uid(); S.events.push({id:nid, ts, type:'gluc', gluc:{v, src:chipVal('gsrc')}}); }
@@ -3031,19 +3157,23 @@ function shIns(ev){
 function okIns(id){
   const u=readNum('uv'), ts=readTime('i');
   if(u===null||u<=0||u>80){ toast('Introdu unitățile de insulină (maximum 80)'); return; }
-  if(!ts){ toast('Verifică data și ora'); return; }
+  if(!ts){ toast(mesajOra()); return; }
   const rec={u, name:chipVal('iname'), kind:chipVal('ikind')};
-  S.settings.lastU=Object.assign(S.settings.lastU||{}, {[rec.name]:u});
   let nid=id;
   if(id){ const e=S.events.find(x=>x.id===id); e.ts=ts; e.ins=rec; }
   else { nid=uid(); S.events.push({id:nid, ts, type:'ins', ins:rec}); }
   marcheazaNou(nid);
-  sortEv(); const ok=save(); closeSheet(); AZI_ANIM=true; renderToday(); toast('Insulină salvată', ok!==false);
+  sortEv();
+  /* Doza pre-completată e a celei mai RECENTE notări, nu a ultimei salvate: corectarea unei
+     doze de acum o lună o propunea pe aceea la următoarea bazală. */
+  S.settings.lastU=Object.assign(S.settings.lastU||{}, {[rec.name]:histLastDose(rec.name)||u});
+  const ok=save(); closeSheet(); AZI_ANIM=true; renderToday(); toast('Insulină salvată', ok!==false);
   if(ok!==false) vibreaza(VIB_SALVARE);
 }
 
 /* ================= MASĂ ================= */
 let M=null; // masă în lucru
+const MASA_NOI=new WeakSet();   // alimentele adăugate acum, nu cele care erau deja în masa modificată
 function shMeal(ev){
   M = ev ? JSON.parse(JSON.stringify(ev.meal)) : {items:[], note:''};
   M._edit = ev?ev.id:'';
@@ -3108,7 +3238,7 @@ function okGrams(fid){
   closeSheet2();
 }
 function addItem(name, grams, hc, fid){
-  M.items.push({name, grams, hc:Math.round(hc*10)/10, fid});
+  const it={name, grams, hc:Math.round(hc*10)/10, fid}; MASA_NOI.add(it); M.items.push(it);
   M._nou=M.items.length-1;   // rândul tocmai adăugat, ca să intre animat
   if($('msrch')){ $('msrch').value=''; $('mhits').innerHTML=''; }
   drawMealItems();
@@ -3170,11 +3300,11 @@ function drawMealItems(){
 }
 function okMeal(){
   const ts=readTime('m');
-  if(!ts){ toast('Verifică data și ora'); return; }
+  if(!ts){ toast(mesajOra()); return; }
   M.note=$('mnote').value.trim();
   if(!M.items.length && !M.note){ toast('Adaugă cel puțin un aliment sau o notă'); return; }
   M.hc=Math.round(M.items.reduce((a,i)=>a+(i.hc||0),0)*10)/10;
-  M.items.forEach(i=>{ const f=S.foods.find(x=>x.id===i.fid); if(f) f.uses++; });
+  M.items.forEach(i=>{ if(M._edit && !MASA_NOI.has(i)) return; const f=S.foods.find(x=>x.id===i.fid); if(f) f.uses++; });
   const rec={items:M.items, hc:M.hc, note:M.note};
   let nid=M._edit;
   if(M._edit){ const e=S.events.find(x=>x.id===M._edit); e.ts=ts; e.meal=rec; }
@@ -3240,7 +3370,7 @@ function aratăRând(id, on){
   e.classList.add('intra');
 }
 function okNote(id){
-  const ts=readTime('n'); if(!ts){ toast('Verifică data și ora'); return; }
+  const ts=readTime('n'); if(!ts){ toast(mesajOra()); return; }
   const tp=chipVal('ntype');
   let rec, nid=id;
   if(tp==='kg'){ const v=readNum('nkg');
@@ -3843,7 +3973,8 @@ function noapteaHtml(){
 function renderToday(){
   const key=dKey(Date.now()), evs=evOfDay(key);
   // erou: ultima glicemie
-  const glucs=S.events.filter(e=>e.type==='gluc');
+  const maine=cuZileInUrma(-1);
+  const glucs=S.events.filter(e=>e.type==='gluc' && e.ts<maine);
   const last=glucs[glucs.length-1];
   let hero;
   if(!last){ hero='<div class="empty" style="flex:1; padding:18px 8px"><span class="ei">'+(ilustratie('i-gluc')||'◉')+'</span><b>Încă nicio glicemie</b><span class="hint">Aici vei vedea ultima valoare, cât de demult a fost și în ce direcție merge.</span></div>'; }
@@ -4221,7 +4352,8 @@ function hJumpRow(){
   const azi=dKey(Date.now());
   return `<div class="hjump">
     <label for="hdate">Sari la</label>
-    <input class="inp" type="date" id="hdate" max="${azi}" value="${HIST_FROM}" onchange="hJump(this.value)">
+    <span class="hdsel${HIST_FROM?'':' gol'}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="15.6" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.4 10h17.2M8 2.8v4M16 2.8v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${HIST_FROM?dNice(new Date(HIST_FROM+'T12:00').getTime()).replace(/^\S+, /,''):'Alege ziua'}</span>
+      <input class="inp" type="date" id="hdate" max="${azi}" value="${HIST_FROM}" onchange="hJump(this.value)" onclick="try{this.showPicker()}catch(e){}"></span>
     <button class="zibtn" aria-label="Ziua de dinainte" onclick="const k=ziSus(); if(k) sariZi(k,-1)">‹</button>
     <button class="zibtn" aria-label="Ziua de după" onclick="const k=ziSus(); if(k) sariZi(k,+1)">›</button>
     ${HIST_FROM?`<button class="chip" onclick="hJumpClear()">Înapoi la zi</button>`:''}
@@ -4879,14 +5011,23 @@ function zileCiclu(per){
 
 /* Compară zilele de menstruație cu restul. Strict descriptiv: spune ce s-a
    întâmplat, niciodată ce ar trebui făcut. */
-function cicluCompara(evs, zile){
+const CICLU_NESIGUR=10;
+function cicluCompara(evs, zile, per){
   const s=S.settings;
-  const grup=k=>zile.has(k)?'mens':'rest';
+  /* v2.14: zilele de după un început fără sfârșit notat (ciclul în curs sau unul uitat) nu se
+     știe din ce parte sunt. Înainte cădeau „în rest", deci media de comparație le conținea
+     chiar pe cele de menstruație. Acum cel mult CICLU_NESIGUR zile nu intră nicăieri. */
+  const nesigure=new Set();
+  (per||cicluPerioade()).forEach(p=>{ if(p.stop) return;
+    for(let i=0;i<CICLU_NESIGUR;i++) nesigure.add(dKey(cuZileInUrma(-i, p.start))); });
+  const azi=dKey(Date.now());
+  const grup=k=>zile.has(k)?'mens':nesigure.has(k)?null:'rest';
   const G={mens:{v:[], zile:new Set(), rapid:{}}, rest:{v:[], zile:new Set(), rapid:{}}};
   evs.forEach(e=>{
-    const k=dKey(e.ts), g=G[grup(k)];
+    const k=dKey(e.ts), g=G[grup(k)]; if(!g) return;
     if(e.type==='gluc'){ g.v.push(e.gluc.v); g.zile.add(k); }
-    else if(e.type==='ins' && e.ins.kind!=='bazala'){ g.rapid[k]=(g.rapid[k]||0)+e.ins.u; }
+    else if(e.type==='ins' && e.ins.kind!=='bazala' && k!==azi){   // azi e în curs: suma ei nu e încă o zi
+      g.rapid[k]=(g.rapid[k]||0)+e.ins.u; }
   });
   const rez=o=>{
     const v=o.v;
@@ -5133,7 +5274,7 @@ function ziuaTipicaHtml(g){
      Înainte, 17–21 se numea „seara" și 21–05 „noaptea": „cel mai sus noaptea" se putea citi ca
      00–06, unde de obicei se măsoară foarte rar. */
   const pe=[['dimineața',5,11],['la prânz',11,17],['la cină',17,21],['seara și noaptea',21,29]].map(([n,a,b])=>{
-    const bs=solid.filter(x=>{ const h=x.h<5?x.h+24:x.h; return h>=a && h<b; });
+    const bs=solid.filter(x=>{ if(x.h===24) return false; const h=x.h<5?x.h+24:x.h; return h>=a && h<b; });
     return bs.length ? {n, md:Math.round(median(bs.map(x=>x.md)))} : null; }).filter(Boolean);
   let rez='';
   if(pe.length>=2){
@@ -5321,10 +5462,10 @@ function renderStats(){
   // agregăm PE ZI, apoi arătăm intervalul (min–max, tipic mediană); evită falsa precizie a mediilor
   const rapidByDay={}, bazByDay={}, corrByDay={}, hcByDay={};
   cEvs.forEach(e=>{ const k=dKey(e.ts);
-    if(e.type==='ins'){ if(e.ins.kind==='bazala') bazByDay[k]=(bazByDay[k]||0)+e.ins.u;
-      else { rapidByDay[k]=(rapidByDay[k]||0)+e.ins.u; if(e.ins.kind==='corectie') corrByDay[k]=(corrByDay[k]||0)+1; } }
+    if(e.type==='ins'){ if(e.ins.kind!=='bazala'){ rapidByDay[k]=(rapidByDay[k]||0)+e.ins.u; if(e.ins.kind==='corectie') corrByDay[k]=(corrByDay[k]||0)+1; } }
     if(e.type==='meal') hcByDay[k]=(hcByDay[k]||0)+(e.meal.hc||0);
   });
+  bazaleZile(cDe, todayStart).forEach(b=>{ bazByDay[b.zi]=(bazByDay[b.zi]||0)+b.u; });
   const dayKeys=[...new Set(cEvs.map(e=>dKey(e.ts)))];
   const arr=o=>dayKeys.map(k=>o[k]||0);
   const bolMeals=cIns.filter(e=>e.ins.kind==='bolus').map(e=>e.ins.u);
@@ -5335,7 +5476,7 @@ function renderStats(){
   cEvs.forEach(e=>{ if(e.type==='ins' && e.ins.kind!=='bazala'){
     const p=daypart(e.ts), k=dKey(e.ts);
     rapidPart[p][k]=(rapidPart[p][k]||0)+e.ins.u; } });
-  const rapidPartMed=p=>med(Object.values(rapidPart[p]));
+  const rapidPartMed=p=>medU(Object.values(rapidPart[p]));
   // comparația cu ciclul: apare doar dacă funcția e pornită și există măcar o
   // perioadă încheiată în fereastra analizată, altfel n-ar avea ce compara
   let cicHTML='';
@@ -5343,7 +5484,7 @@ function renderStats(){
     // la fel ca în raport: perioadele din tot istoricul, comparația doar pe fereastră
     const per=cicluPerioade();
     const zile=zileCiclu(per);
-    const c=cicluCompara(evs, zile);
+    const c=cicluCompara(evs, zile, per);
     if(c.mens && c.rest && c.mens.n>=5){
       const d=c.mens.medie-c.rest.medie;
       const sens = Math.abs(d)<5 ? 'aproape la fel' : (d>0? 'mai sus cu '+d+' mg/dl' : 'mai jos cu '+Math.abs(d)+' mg/dl');
@@ -5355,7 +5496,7 @@ function renderStats(){
           <tr><td>Rapidă pe zi</td><td class="num">${rnd(c.mens.rapid)} U</td><td class="num">${rnd(c.rest.rapid)} U</td></tr>
           <tr><td>Zile cu date</td><td class="num">${c.mens.zile}</td><td class="num">${c.rest.zile}</td></tr>
         </table>
-        <p class="muted" style="margin:10px 0 0">În zilele de menstruație media ta a fost <b>${sens}</b>. Se socotesc zile întregi: ziua în care ai marcat începutul și cea în care ai marcat sfârșitul intră complet, indiferent de oră. Intră doar perioadele la care ai notat și sfârșitul.</p>
+        <p class="muted" style="margin:10px 0 0">În zilele de menstruație media ta a fost <b>${sens}</b>. Se socotesc zile întregi: ziua în care ai marcat începutul și cea în care ai marcat sfârșitul intră complet, indiferent de oră. Intră doar perioadele la care ai notat și sfârșitul; zilele de după un început fără sfârșit (cel mult 10) nu se socotesc nicăieri.</p>
       </div>`;
     }
   }
@@ -5449,12 +5590,12 @@ function renderStats(){
     </div>
     <div class="card"><h2>Insulină & mese pe zi</h2>
       <div class="statgrid">
-        <div class="stat"><b class="num">${med(arr(rapidByDay))}<small class="u">U</small></b><span>rapidă pe zi</span></div>
-        <div class="stat"><b class="num">${med(Object.values(bazByDay))}<small class="u">U</small></b><span>bazală pe zi</span></div>
-        <div class="stat"><b class="num">${Math.round(median(arr(corrByDay)))}</b><span>corecții pe zi</span></div>
+        <div class="stat"><b class="num">${medU(arr(rapidByDay))}<small class="u">U</small></b><span>rapidă pe zi</span></div>
+        <div class="stat"><b class="num">${medU(Object.values(bazByDay))}<small class="u">U</small></b><span>bazală pe zi</span></div>
+        <div class="stat"><b class="num">${fmtN(median(arr(corrByDay)))}</b><span>corecții pe zi</span></div>
         <div class="stat"><b class="num">${med(arr(hcByDay))}<small class="u">HC</small></b><span>carbohidrați pe zi</span></div>
         <div class="stat"><b class="num">${cDays}</b><span>zile complete</span></div>
-        <div class="stat"><b class="num">${med(bolMeals)}<small class="u">U</small></b><span>rapidă la masă</span></div>
+        <div class="stat"><b class="num">${medU(bolMeals)}<small class="u">U</small></b><span>rapidă la masă</span></div>
       </div>
       <details class="expl"><summary>Ce înseamnă?</summary><p class="muted" style="margin:10px 0 0">Valorile sunt <b>doza tipică</b> (mediană) pe ultimele ${nUnit(PERIOD,'zile','o zi')} complete; ziua de azi, în curs, e exclusă. Variația reală: rapidă ${rangeLabel(arr(rapidByDay),'U',false)}, bazală ${rangeLabel(Object.values(bazByDay),'U',false)}, HC ${rangeLabel(arr(hcByDay),'',false)}.</p></details>
     </div>
@@ -5475,8 +5616,8 @@ function renderStats(){
       return `<div class="card"><h2>ICR & ISF observați</h2>
         <div class="statgrid">${cells}<div class="stat">${isfCell}</div>
           <div class="stat"><b class="num">${isf.clean}</b><span>corecții folosibile</span></div></div>
-        <details class="expl"><summary>Ce înseamnă?</summary><p class="muted" style="margin:12px 0 0"><b>ICR</b> · câte grame de carbohidrați acoperi tu cu o unitate de insulină rapidă, după cum ai dozat până acum. Nu se verifică dacă glicemia a rămas în țintă după masă, deci descrie obiceiul, nu raportul care ar menține ținta. Cifra de după nume e numărul de perechi masă+bolus pe care se sprijină; sub ${ICR_MIN} perechi nu se afișează nimic. Mediană, calculată pe fiecare moment al zilei.</p>
-      <p class="muted" style="margin:7px 0 0"><b>ISF</b> · cu cât scade glicemia la o unitate de corecție. Se calculează doar din corecțiile „curate": cele fără mâncare sau alt bolus în intervalul de 2–4 h de observație. Dintre acestea intră în calcul cele după care glicemia chiar a scăzut, fiindcă dintr-o urcare nu se poate deduce o sensibilitate.${isfOk?'':`<br><span style="opacity:.85">Deocamdată ai ${isf.clean===0?'nicio astfel de corecție':nUnit(isf.clean,'astfel de corecții','o astfel de corecție')} din ${isf.total}. Cifra apare de la 10, ca să nu fie înșelătoare.</span>`}</p></details>
+        <details class="expl"><summary>Ce înseamnă?</summary><p class="muted" style="margin:12px 0 0"><b>ICR</b> · câte grame de carbohidrați acoperi tu cu o unitate de insulină rapidă, după cum ai dozat până acum. Ce ai notat la cel mult 45 de minute distanță e o singură masă, iar dozele de la cel mult 45 de minute de ea se adună. Nu se verifică dacă glicemia a rămas în țintă după masă, deci descrie obiceiul, nu raportul care ar menține ținta. Cifra de după nume e numărul de perechi masă+bolus pe care se sprijină; sub ${ICR_MIN} perechi nu se afișează nimic. Mediană, calculată pe fiecare moment al zilei.</p>
+      <p class="muted" style="margin:7px 0 0"><b>ISF</b> · cu cât scade glicemia la o unitate de corecție. Se calculează doar din corecțiile „curate": cele fără mâncare și fără altă insulină între glicemia dinainte și cea de la 2–4 h după. Dintre acestea intră în calcul cele după care glicemia chiar a scăzut, fiindcă dintr-o urcare nu se poate deduce o sensibilitate.${isfOk?'':`<br><span style="opacity:.85">Deocamdată ai ${isf.clean===0?'nicio astfel de corecție':nUnit(isf.clean,'astfel de corecții','o astfel de corecție')} din ${isf.total}. Cifra apare de la 10, ca să nu fie înșelătoare.</span>`}</p></details>
       <p class="muted" style="margin:7px 0 0">Toate cifrele din Statistici sunt <b>descriptive</b>, calculate din ce ai notat tu: utile de arătat medicului, dar nu sunt recomandări.</p>
       </div>`;
     })()}`;
@@ -5505,6 +5646,7 @@ function stamp(){ const d=new Date();
 /* Salvează un fișier și raportează ce s-a întâmplat:
    true = sigur salvat · false = utilizatorul a anulat · 'unknown' = browserul nu ne spune */
 async function downloadOrShare(name, mime, content){
+  if(typeof iesiPutin==='function') iesiPutin();
   // 1. Selector de fișier: alegi tu unde salvezi ȘI aplicația află dacă ai anulat.
   if(window.showSaveFilePicker){
     try{
@@ -5593,10 +5735,10 @@ function quotaWarn(){
      spațiul liber al telefonului, ci e o cotă fixă pe care browserul o dă fiecărui site.
      Ștersul pozelor nu ajută cu nimic. Ce ajută e un backup și, dacă chiar se umple,
      scoaterea anilor vechi din jurnal după ce i-ai salvat. */
-  el.innerHTML='<b>Jurnalul se apropie de limita browserului.</b>'
-    +'E la '+Math.round(sp.pct*100)+'% din cât poate ține browserul pentru această aplicație '
+  el.innerHTML='<b>Jurnalul se apropie de limita de spațiu.</b>'
+    +'E la '+Math.round(sp.pct*100)+'% din spațiul rezervat aplicației '
     +'('+fmtN(sp.folosit/1048576)+' MB din 5 MB). Dacă se umple, notările noi nu se mai salvează. '
-    +'Nu e vorba de spațiul telefonului, deci ștersul pozelor nu ajută: e o limită fixă a browserului. '
+    +'Nu e vorba de spațiul telefonului, deci ștersul pozelor nu ajută: e o limită fixă a sistemului. '
     +'Salvează o copie acum — iar dacă ajunge la capăt, din ea poți păstra anii vechi și elibera jurnalul.'
     +'<br><button onclick="backupNow()">Salvează o copie →</button>';
   el.style.display='block';
@@ -6236,7 +6378,7 @@ function doReport(days, detailed){
     gg.slice().sort((a,b)=>a.ts-b.ts).forEach(x=>{ if(x.v>=s.low) return;
       const L=ep[ep.length-1];
       if(L && x.ts-L.end<=60*60000){ L.end=x.ts; } else ep.push({start:x.ts,end:x.ts}); });
-    const hcz=[...new Set(evs.filter(e=>pred(e.ts)).map(e=>dKey(e.ts)))]
+    const hcz=[...new Set(evs.filter(e=>pred(e.ts) && e.ts<d0.getTime()).map(e=>dKey(e.ts)))]   // ziua curentă, în curs, nu are încă totalul ei
       .map(k=>evs.filter(e=>e.type==='meal'&&dKey(e.ts)===k).reduce((a,e)=>a+(e.meal.hc||0),0))
       .filter(x=>x>0);
     return {n:vv.length, zile, med, inT, hipo:ep.length, hipoZi:ep.length/Math.max(zile,1), hc:hcz.length?median(hcz):null};
@@ -6257,9 +6399,10 @@ function doReport(days, detailed){
   const cIns=cEvs.filter(e=>e.type==='ins');
   const rapidByDay={}, bazByDay={}, corrByDay={}, hcByDay={};
   cEvs.forEach(e=>{ const k=dKey(e.ts);
-    if(e.type==='ins'){ if(e.ins.kind==='bazala') bazByDay[k]=(bazByDay[k]||0)+e.ins.u;
-      else { rapidByDay[k]=(rapidByDay[k]||0)+e.ins.u; if(e.ins.kind==='corectie') corrByDay[k]=(corrByDay[k]||0)+1; } }
+    if(e.type==='ins'){ if(e.ins.kind!=='bazala'){ rapidByDay[k]=(rapidByDay[k]||0)+e.ins.u; if(e.ins.kind==='corectie') corrByDay[k]=(corrByDay[k]||0)+1; } }
     if(e.type==='meal') hcByDay[k]=(hcByDay[k]||0)+(e.meal.hc||0); });
+  const cBaz=bazaleZile(cDe, todayStart);
+  cBaz.forEach(b=>{ bazByDay[b.zi]=(bazByDay[b.zi]||0)+b.u; });
   const dk=[...new Set(cEvs.map(e=>dKey(e.ts)))];
   const arr=o=>dk.map(k=>o[k]||0);
   const bolMeals=cIns.filter(e=>e.ins.kind==='bolus').map(e=>e.ins.u);
@@ -6287,13 +6430,14 @@ function doReport(days, detailed){
   const rapTipD=tddOk?median(dkBoth.map(k=>rapidByDay[k])):null;
   const bazPct=tddOk?Math.round(median(dkBoth.map(k=>bazByDay[k]/(rapidByDay[k]+bazByDay[k])*100))):null;
   const zileBaz=dk.filter(k=>(bazByDay[k]||0)>0).length;
+  const zileIns=dk.filter(k=>(bazByDay[k]||0)>0 || (rapidByDay[k]||0)>0).length;   // zile cu insulină, nu orice zi cu date
   // semnalăm zilele cu mai multe doze de bazală: de obicei o greșeală de notare,
   // iar totalul zilei apare atunci dublat și strică extremele
   const bazPerDay={};
-  cIns.filter(e=>e.ins.kind==='bazala').forEach(e=>{ const k=dKey(e.ts); bazPerDay[k]=(bazPerDay[k]||0)+1; });
+  cBaz.forEach(b=>{ bazPerDay[b.zi]=(bazPerDay[b.zi]||0)+1; });
   const bazMulti=Object.keys(bazPerDay).filter(k=>bazPerDay[k]>1);
   const bazAnomaly = bazMulti.length
-    ? ` <b>De verificat:</b> ${bazMulti.length===1?'într-o zi':nUnit(bazMulti.length,'zile','o zi')} apar mai multe doze de bazală (${bazMulti.slice(0,3).join(', ')}${bazMulti.length>3?' …':''}), deci totalul acelei zile e însumat. Dacă e o notare dublă, o poți corecta din Istoric.`
+    ? ` <b>De verificat:</b> ${bazMulti.length===1?'într-o zi':nUnit(bazMulti.length,'zile','o zi')} apar mai multe doze de bazală (o doză făcută după miezul nopții, până la 05:00, e socotită la seara dinainte) (${bazMulti.slice(0,3).join(', ')}${bazMulti.length>3?' …':''}), deci totalul acelei zile e însumat. Dacă e o notare dublă, o poți corecta din Istoric.`
     : '';
   const hcAll=cEvs.filter(e=>e.type==='meal').reduce((a,e)=>a+(e.meal.hc||0),0);
   // evoluție pe săptămâni (≤35 zile) sau pe luni
@@ -6309,8 +6453,8 @@ function doReport(days, detailed){
      zilele cu orice notare, deci aceeași lună putea apărea cu două cifre diferite
      în două tabele ale aceluiași raport. */
   cIns.forEach(e=>{ const k=bucketKey(e.ts,byWeek), dk=dKey(e.ts);
-    if(e.ins.kind==='bazala'){ (bBaz[k]=bBaz[k]||{}); bBaz[k][dk]=(bBaz[k][dk]||0)+e.ins.u; }
-    else { (bBol[k]=bBol[k]||{}); bBol[k][dk]=(bBol[k][dk]||0)+e.ins.u; } });
+    if(e.ins.kind!=='bazala'){ (bBol[k]=bBol[k]||{}); bBol[k][dk]=(bBol[k][dk]||0)+e.ins.u; } });
+  cBaz.forEach(b=>{ const k=bucketKey(b.ts,byWeek); (bBaz[k]=bBaz[k]||{}); bBaz[k][b.zi]=(bBaz[k][b.zi]||0)+b.u; });
   const trendRows=Object.keys(buckets).sort().map(k=>{
     const b=buckets[k], m=b.vs.reduce((a,x)=>a+x,0)/b.vs.length;
     const tir=Math.round(b.vs.filter(v=>v>=s.low&&v<=s.high).length/b.vs.length*100);
@@ -6426,7 +6570,7 @@ function doReport(days, detailed){
       <div><b>Extreme</b> = cea mai mică și cea mai mare valoare; pot proveni dintr-o singură zi neobișnuită.</div>
       <div><b>Nr. observații (n)</b> = pe câte zile, respectiv mese, se sprijină cifra.</div>
       <div><b>În țintă</b> = procentul măsurătorilor între ${s.low} și ${s.high} mg/dl.</div>
-      <div><b>Procentele</b> sunt date cu o zecimală, fiecare rotunjită pe cont propriu. Pe ecranul Statistici aceleași procente apar rotunjite la număr întreg și ajustate să dea exact 100, fiindcă acolo sunt o împărțire a întregului; de aici pot ieși diferențe de cel mult o zecime de procent între cele două locuri.</div>
+      <div><b>Procentele</b> sunt date cu o zecimală, fiecare rotunjită pe cont propriu. Pe ecranul Statistici aceleași procente apar rotunjite la număr întreg și ajustate să dea exact 100, fiindcă acolo sunt o împărțire a întregului; de aici pot ieși diferențe de cel mult un punct procentual între cele două locuri.</div>
       <div><b>HbA1c estimat</b> = aproximare din media glicemiilor capilare; orientativă, nu analiză de laborator.</div>
       <div><b>Variabilitate (CV)</b> = cât de mult oscilează glicemia în jurul mediei, în procente; în practică, sub 36% se consideră stabil.</div>
       <div><b>Episod de hipoglicemie</b> = una sau mai multe măsurători sub ${s.low}, aflate la mai puțin de o oră una de alta.</div>
@@ -6441,7 +6585,7 @@ function doReport(days, detailed){
       <b style="display:block; margin-bottom:4px">Cât de solide sunt cifrele</b>
       <div>Perioada acoperită: măsurători în <b>${nUnit(zileCuGl,'zile','o zi')}</b> din ${nUnit(days,'zile','o zi')} (${acoperire}%)${zileCuGl<zilePer?`, deci ${nUnit(zilePer-zileCuGl,'zile','o zi')} fără nicio glicemie notată`:''}.${aziGol?' Ziua de azi nu are încă nicio măsurătoare, deci perioada cuprinde ultimele '+nUnit(days,'zile','o zi')+' încheiate, până ieri inclusiv.':''}</div>
       <div>Frecvența: <b>${fmtN(vals.length/nd)}</b> măsurători pe zi cu date, adică ${fmtN(glPeZi)} raportat la întreaga perioadă.</div>
-      ${dk.length?`<div>Insulină: bazala apare notată în <b>${nUnit(zileBaz,'zile','o zi')}</b> din ${nUnit(dk.length,'zile','o zi')} cu insulină notată.</div>`:''}
+      ${zileIns?`<div>Insulină: bazala apare notată în <b>${nUnit(zileBaz,'zile','o zi')}</b> din ${nUnit(zileIns,'zile','o zi')} cu insulină notată.</div>`:''}
       <div style="margin-top:4px">${
         soliditate==='dese' ? 'Datele sunt dese și acoperă aproape toată perioada, deci procentele și medianele de mai jos sunt bine sprijinite.'
         : soliditate==='medii' ? 'Datele acoperă o bună parte din perioadă, dar nu tot. Procentele descriu fidel momentele în care s-a măsurat, care pot să nu fie repartizate uniform în zi.'
@@ -6481,13 +6625,17 @@ function doReport(days, detailed){
            recomandări: ele se citesc împreună cu avertismentul de dedesubt. */
         const r=(et,ref,val,ok)=>`<tr><td>${et}</td><td>${ref}</td><td><b>${val}</b>${ok===null?'':` ${ok?'✓':'✗'}`}</td></tr>`;
         const p=n=>n/vals.length*100;
+        /* v2.14: reperele publicate sunt definite pentru 70–180, nu pentru ținta personală. Cu
+           altă țintă, rândurile se socotesc tot pe 70–180, altfel bifa ar compara lucruri diferite. */
+        const RJ=70, RS=180, std=s.low===RJ && s.high===RS;
+        const rIn=vals.filter(v=>v>=RJ&&v<=RS).length, rJos=vals.filter(v=>v<RJ).length, rSus=vals.filter(v=>v>RS).length, r54=vals.filter(v=>v<HIPO2).length;
         /* Bifa se pune pe valoarea exactă, nu pe cea afișată: un 4,04% rotunjit la 4,0 ar
            trece altfel ca „sub 4%". */
         return [
-          r('Timp în țintă ('+s.low+'–'+s.high+')', 'peste 70%', pc1(ni), p(ni)>70),
-          r('Sub '+s.low, 'sub 4%', pc1(nl), p(nl)<4),
-          splitHipo? r('Sub '+HIPO2, 'sub 1%', pc1(nvl), p(nvl)<1) : '',
-          r('Peste '+s.high, 'sub 25%', pc1(nSus), p(nSus)<25),
+          r((std?'Timp în țintă (':'Timp în intervalul de referință (')+RJ+'–'+RS+')', 'peste 70%', pc1(rIn), p(rIn)>70),
+          r('Sub '+RJ, 'sub 4%', pc1(rJos), p(rJos)<4),
+          r('Sub '+HIPO2, 'sub 1%', pc1(r54), p(r54)<1),
+          r('Peste '+RS, 'sub 25%', pc1(rSus), p(rSus)<25),
           r('Peste 250', 'sub 5%', pc1(nFoarteSus), p(nFoarteSus)<5),
           sdOk? r('Variabilitate (CV)', 'sub 36%', fmtN(cv)+'%', cv<36) : ''
         ].join('');
@@ -6524,8 +6672,8 @@ function doReport(days, detailed){
           <td>${fmtN(rapTipD)} U · ${100-bazPct}%</td>
           <td>${dkBoth.length}</td></tr>
     </table>
-    <p style="color:#444; font-size:calc(12px*var(--fs))"><b>Doza totală zilnică</b> se calculează doar pe zilele complete în care apar și bazală, și rapidă (${nUnit(dkBoth.length,'zile','o zi')} din ${nUnit(dk.length,'zile','o zi')} cu insulină notată). O zi în care bazala nu a fost notată nu e o zi fără bazală, ci o zi cu date lipsă, așa că nu intră în calcul. Procentele arată cât din doza zilei revine fondului și cât meselor și corecțiilor; sunt mediana proporției din fiecare zi, deci stau între 0 și 100 și însumează 100. Fiecare dintre cele trei cifre în unități e mediana ei proprie, așa că bazala și rapida nu adună exact totalul: medianele nu se însumează.${zileBaz<dk.length?` <b>De știut:</b> bazala apare notată în ${nUnit(zileBaz,'zile','o zi')} din ${nUnit(dk.length,'zile','o zi')}; dacă se face zilnic, dar nu se notează de fiecare dată, cifrele de mai sus descriu doar zilele notate complet.`:''}</p>`
-    :`<p style="color:#444; font-size:calc(12px*var(--fs))"><b>Doza totală zilnică</b> nu se poate calcula pentru această perioadă: ar fi nevoie de cel puțin 5 zile în care să fie notate și bazala, și rapida, iar aici sunt ${nUnit(dkBoth.length,'zile','o zi')}. Bazala apare notată în ${nUnit(zileBaz,'zile','o zi')} din ${nUnit(dk.length,'zile','o zi')} cu insulină. Zilele în care bazala lipsește nu se pot socoti ca zile fără bazală, fiindcă ar da un total mai mic decât realitatea.</p>`}
+    <p style="color:#444; font-size:calc(12px*var(--fs))"><b>Doza totală zilnică</b> se calculează doar pe zilele complete în care apar și bazală, și rapidă (${nUnit(dkBoth.length,'zile','o zi')} din ${nUnit(zileIns,'zile','o zi')} cu insulină notată). O zi în care bazala nu a fost notată nu e o zi fără bazală, ci o zi cu date lipsă, așa că nu intră în calcul. Procentele arată cât din doza zilei revine fondului și cât meselor și corecțiilor; sunt mediana proporției din fiecare zi, deci stau între 0 și 100 și însumează 100. Fiecare dintre cele trei cifre în unități e mediana ei proprie, așa că bazala și rapida nu adună exact totalul: medianele nu se însumează.${zileBaz<zileIns?` <b>De știut:</b> bazala apare notată în ${nUnit(zileBaz,'zile','o zi')} din ${nUnit(zileIns,'zile','o zi')}; dacă se face zilnic, dar nu se notează de fiecare dată, cifrele de mai sus descriu doar zilele notate complet.`:''}</p>`
+    :`<p style="color:#444; font-size:calc(12px*var(--fs))"><b>Doza totală zilnică</b> nu se poate calcula pentru această perioadă: ar fi nevoie de cel puțin 5 zile în care să fie notate și bazala, și rapida, iar aici sunt ${nUnit(dkBoth.length,'zile','o zi')}. Bazala apare notată în ${nUnit(zileBaz,'zile','o zi')} din ${nUnit(zileIns,'zile','o zi')} cu insulină. Zilele în care bazala lipsește nu se pot socoti ca zile fără bazală, fiindcă ar da un total mai mic decât realitatea.</p>`}
     <p style="color:#444; font-size:calc(12px*var(--fs))">„Jumătatea din mijloc" = zona în care se încadrează jumătatea din mijloc a valorilor, fără sfertul cel mai mic și cel mai mare; e mai aproape de realitate decât extremele, care pot veni dintr-o singură zi neobișnuită. „Nr. observații" = numărul de zile, cu excepția rândului „Rapidă / masă", unde sunt mese. <b>Corecțiile includ și zilele fără nicio corecție</b>, ca frecvența să fie reală. Pentru insulină și carbohidrați se numără doar zilele în care s-a notat ceva, fiindcă o zi nenotată nu înseamnă o zi fără mâncare sau fără insulină.${bazAnomaly}</p>
     ${(function(){
       const icr=computeICR(cEvs); const isf=computeISF(cEvs);
@@ -6543,9 +6691,9 @@ function doReport(days, detailed){
         : `<b>date insuficiente pentru o estimare fiabilă</b>: doar ${nUnit(isf.clean,'corecții care intră în calcul','o corecție care intră în calcul')} din cele ${isf.total} din perioadă. Se afișează o valoare de la 10 în sus`;
       return `<h2>Parametri derivați: ICR și ISF (observați, ziua curentă exclusă)</h2>
         <p style="color:#444">Valori <b>descriptive</b>, calculate din ce s-a practicat efectiv. Nu sunt recomandări de dozare; interpretarea aparține medicului.</p>
-        <p style="color:#444"><b>Ce rămâne în afara calculului.</b> ICR perechează fiecare masă cu bolusul notat în ±25 de minute și nu verifică glicemia de după masă: descrie cum s-a dozat, nu raportul care ar menține ținta. Din ${nUnit(icr._meta.mese,'mese cu carbohidrați','o masă cu carbohidrați')} din perioadă, ${nUnit(icr._meta.fara,'nu au avut bolus notat destul de aproape în timp','una nu a avut bolus notat destul de aproape în timp')}, iar ${nUnit(icr._meta.bolusNefolosite,'bolusuri au rămas neperecheate','un bolus a rămas neperecheat')} — de obicei doze împărțite în două sau ore notate aproximativ. ISF cere o glicemie în cele 30 de minute dinaintea corecției și una la 2–4 ore după, fără masă sau altă insulină între ele. Din ${nUnit(isf.total,'corecții în perioadă','o corecție în perioadă')}: ${isf.total-isf.dirty-isf.clean-isf.faraScadere} nu au avut măsurători în ferestrele necesare, ${isf.dirty} au avut masă sau insulină între timp, ${isf.faraScadere} nu au fost urmate de o scădere, iar <b>${isf.clean}</b> au intrat în calcul. Fiindcă se rețin doar cele urmate de scădere, cifra descrie corecțiile reușite și înclină spre optimist.</p>
+        <p style="color:#444"><b>Ce rămâne în afara calculului.</b> ICR împarte carbohidrații unei mese (intrările aflate la cel mult 45 de minute una de alta) la bolusurile notate în ±45 de minute de ea și nu verifică glicemia de după masă: descrie cum s-a dozat, nu raportul care ar menține ținta. Din ${nUnit(icr._meta.mese,'mese cu carbohidrați','o masă cu carbohidrați')} din perioadă, ${nUnit(icr._meta.fara,'nu au avut bolus notat destul de aproape în timp','una nu a avut bolus notat destul de aproape în timp')}, iar ${nUnit(icr._meta.bolusNefolosite,'bolusuri au rămas neperecheate','un bolus a rămas neperecheat')} — de obicei ore notate aproximativ sau doze făcute mult după masă. ISF cere o glicemie în cele 30 de minute dinaintea corecției și una la 2–4 ore după, fără masă sau altă insulină între cele două glicemii (nici în același minut cu corecția). Din ${nUnit(isf.total,'corecții în perioadă','o corecție în perioadă')}: ${isf.total-isf.dirty-isf.clean-isf.faraScadere} nu au avut măsurători în ferestrele necesare, ${isf.dirty} au avut masă sau insulină între timp, ${isf.faraScadere} nu au fost urmate de o scădere, iar <b>${isf.clean}</b> au intrat în calcul. Fiindcă se rețin doar cele urmate de scădere, cifra descrie corecțiile reușite și înclină spre optimist.</p>
         <h3 style="font-size:calc(14px*var(--fs)); margin:10px 0 4px">ICR: raportul insulină/carbohidrați</h3>
-        <p style="color:#444; font-size:calc(12px*var(--fs))">Se formează perechi între fiecare masă cu carbohidrați notați și bolusul rapid cel mai apropiat, dacă cele două sunt la cel mult 25 de minute distanță. Pentru fiecare pereche se calculează câte grame de carbohidrați au revenit unei unități. Mesele fără bolus asociat, sau sub 5 / peste 200 g HC, nu intră în calcul.</p>
+        <p style="color:#444; font-size:calc(12px*var(--fs))">Intrările cu carbohidrați aflate la cel mult 45 de minute una de alta sunt o singură masă, iar bolusurile notate la cel mult 45 de minute de ea se adună. Pentru fiecare masă se calculează câte grame de carbohidrați au revenit unei unități: toți carbohidrații împărțiți la toate unitățile. Mesele fără bolus asociat, sau sub 5 / peste 200 g HC, nu intră în calcul.</p>
         <table><tr><th>Moment</th><th>Tipic (mediană)</th><th>Jumătatea meselor</th><th>Extreme</th><th>Nr. perechi</th></tr>${rows}</table>
         <p style="color:#444; font-size:calc(12px*var(--fs))">„Jumătatea meselor" = zona în care se încadrează jumătatea din mijloc a meselor, fără cele mai mici și cele mai mari valori; extremele provin adesea din mese la care ora notată a bolusului nu a coincis exact cu masa, deci sunt de citit cu rezervă. „Nr. perechi" arată pe câte perechi masă+bolus se sprijină cifra.</p>
         <h3 style="font-size:calc(14px*var(--fs)); margin:14px 0 4px">ISF: factorul de corecție</h3>
@@ -6561,7 +6709,7 @@ function doReport(days, detailed){
       // lui ar fi numărate greșit ca „în rest" în comparație
       const perT=cicluPerioade();
       const zile=zileCiclu(perT);
-      const c=cicluCompara(evs, zile);
+      const c=cicluCompara(evs, zile, perT);
       // în tabel arătăm doar ciclurile care ating perioada raportului
       const per=perT.filter(p=>(p.stop||Date.now())>=from);
       if(!per.length) return '';
@@ -6584,7 +6732,7 @@ function doReport(days, detailed){
           <tr><td>Rapidă / zi (mediană)</td><td>${c.mens.rapid!=null?fmtN(c.mens.rapid)+' U':'—'}</td><td>${c.rest.rapid!=null?fmtN(c.rest.rapid)+' U':'—'}</td></tr>
           <tr><td>Măsurători / zile cu date</td><td>${c.mens.n} / ${c.mens.zile}</td><td>${c.rest.n} / ${c.rest.zile}</td></tr>
         </table>
-        <p style="color:#444; font-size:12px">Se socotesc zile calendaristice întregi: ziua în care a fost notat începutul și cea în care a fost notat sfârșitul intră complet, indiferent de ora marcată. Comparația include doar perioadele la care s-a notat și sfârșitul, fiindcă altfel durata nu e cunoscută. Cifrele sunt descriptive, din jurnalul pacientei.</p>`
+        <p style="color:#444; font-size:12px">Se socotesc zile calendaristice întregi: ziua în care a fost notat începutul și cea în care a fost notat sfârșitul intră complet, indiferent de ora marcată. Comparația include doar perioadele la care s-a notat și sfârșitul, fiindcă altfel durata nu e cunoscută; primele 10 zile de după un început fără sfârșit notat nu intră în niciuna dintre coloane. Rapida pe zi exclude ziua curentă. Cifrele sunt descriptive, din jurnalul pacientei.</p>`
         : `<p style="color:#444; font-size:12px">Deocamdată nu sunt destule măsurători în zilele de menstruație pentru o comparație cu sens.</p>`;
       return `<h2>Ciclu menstrual</h2>
         <p style="color:#444">Notat de pacientă în jurnal. Util fiindcă sensibilitatea la insulină se modifică frecvent pe parcursul ciclului, iar glicemiile pot urma acest tipar.</p>
@@ -6756,12 +6904,15 @@ function applyTheme(){
   const pref=S.settings.theme||'auto';
   const dark = pref==='dark' || (pref==='auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark?'dark':'light';
+  culoareBara();
 }
 if(window.matchMedia){ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if((S.settings.theme||'auto')==='auto') applyTheme(); }); }
 function okSettings(first){
   const s=S.settings;
+  const jos=parseInt(val('slow'))||70, sus=parseInt(val('shigh'))||180;
+  if(jos<40 || sus>400 || sus-jos<20){ toast('Ținta de jos: cel puțin 40. Ținta de sus: cel mult 400 și cu minimum 20 peste cea de jos'); return; }
   s.name=(val('sname')||'').trim();
-  s.low=parseInt(val('slow'))||70; s.high=parseInt(val('shigh'))||180;
+  s.low=jos; s.high=sus;
   s.insulins=[(val('sins0')||'').trim()||'Fiasp', (val('sins1')||'').trim()||'Tresiba'];
   s.basal=s.insulins[1];
   s.defSrc=chipOf('ssrc')||'deget';
@@ -7469,7 +7620,7 @@ function shHelp(){
       '<p><b>Jurnalul tău nu se atinge.</b> Se înlocuiește doar codul aplicației; datele stau în altă parte și rămân acolo.</p>'+
       '<p>Ai nevoie de conexiune la internet, altfel nu am de unde aduce versiunea nouă. De obicei actualizarea vine oricum singură, la a doua deschidere a aplicației; butonul e pentru când nu vrei să aștepți.</p>')}
     ${qa('Aplicația nu arată noutățile despre care am citit',
-      '<p>Când apare o versiune nouă, jos se ivește o bară verde: <b>„O versiune nouă e gata"</b>, cu butonul <b>Reîncarcă</b>. O atingi și aplicația repornește pe versiunea nouă, apoi îți arată pe scurt ce s-a schimbat.</p>'+
+      '<p>Când apare o versiune nouă, jos se ivește o bară verde: <b>„O versiune nouă e gata"</b>, cu butonul <b>Aplică acum</b>. Nu trebuie să faci nimic: se aplică singură când ieși din aplicație, iar la întoarcere îți arată pe scurt ce s-a schimbat.</p>'+
       '<p>Dacă bara nu apare, închide complet aplicația și redeschide-o. Telefonul verifică singur, la fiecare pornire, dar poate dura un minut până vede versiunea nouă.</p>'+
       '<p>Ca să fii sigur, deschide <b>Mai mult → Diagnostic tehnic</b>: rândurile <b>Versiune</b> și <b>Versiune în cache</b> trebuie să arate același număr. Dacă diferă, a rămas cod vechi și mai e nevoie de o redeschidere.</p>')}
     ${qa('Ceva nu funcționează. Ce trimit ca să pot fi ajutat?',
@@ -7478,14 +7629,24 @@ function shHelp(){
 
     <button class="btn btn-g" onclick="closeSheet()">Închide</button>`));
 }
+/* Politica se citește într-o fereastră, nu ca pagină separată: acolo nu existau nici bara de jos,
+   nici tema aplicației. Textul vine din același fișier, privacy.html. */
+async function shPolitica(){
+  try{
+    const d=new DOMParser().parseFromString(await (await fetch('privacy.html')).text(),'text/html'), w=d.querySelector('.wrap');
+    if(!w) throw 0;
+    w.querySelectorAll('.hero,.tag,.foot,h1,script,img').forEach(x=>x.remove());
+    openSheet2(`${antetInfo('privacy','Politica de confidențialitate')}<div class="politica selectabil">${w.innerHTML}</div><button class="btn btn-g" onclick="closeSheet2()">Închide</button>`);
+  }catch(e){ location.href='privacy.html'; }
+}
 function shPrivacy(){
   openSheet(`${antetInfo('privacy', 'Confidențialitate')}
     <p>Toate datele tale (glicemii, mese, insulină, note) sunt stocate <b>exclusiv pe acest dispozitiv</b>, în memoria locală a aplicației.</p>
     <p style="margin-top:10px">Nivelo <b>nu trimite nicio informație</b> către niciun server, autor sau terț. Nu există conturi, nu există urmărire, nu există publicitate. Funcționează complet offline.</p>
     <p style="margin-top:10px">Ca să nu-ți pierzi jurnalul dacă memoria principală se strică, aplicația ține pe același telefon și <b>o a doua copie</b> a datelor. Nu pleacă nicăieri, dar e bine să știi că există: o poți vedea și șterge din <b>Datele mele pe acest telefon</b>.</p>
     <p style="margin-top:10px">Backupurile (fișierele .json/.csv) și rapoartele pentru medic sunt generate local și partajate <b>doar de tine</b>, unde alegi tu (ex. Google Drive). Ai control complet asupra lor.</p>
-    <p style="margin-top:10px">Dacă dezinstalezi aplicația sau ștergi datele browserului, informațiile se pierd, de aceea backupul periodic e recomandat.</p>
-    <p style="margin-top:10px"><a href="privacy.html" style="color:var(--petrol);font-weight:700">Citește politica de confidențialitate completă →</a></p>
+    <p style="margin-top:10px">Jurnalul stă în memoria Chrome de pe telefon. Dacă ștergi datele Chrome, informațiile se pierd, de aceea backupul periodic e recomandat.</p>
+    <p style="margin-top:10px"><a href="privacy.html" onclick="event.preventDefault();shPolitica()" style="color:var(--petrol);font-weight:700">Citește politica de confidențialitate completă →</a></p>
     <button class="btn btn-g" onclick="shLocalData()">Datele mele pe acest telefon</button>
     <button class="btn btn-g" onclick="closeSheet()">Închide</button>`);
 }
@@ -7524,7 +7685,7 @@ async function shLocalData(){
       <button class="btn btn-g" style="margin-top:8px" onclick="undoRestore()">Pune jurnalul acesta înapoi</button>
       <button class="btn btn-g" onclick="wipePrev()">Șterge copia</button>
     </div>`:''}
-    <p class="muted" style="margin-top:10px">Nimic din ce e aici nu părăsește telefonul. Ca să ștergi absolut tot, dezinstalează aplicația sau șterge datele site-ului din setările browserului.</p>`;
+    <p class="muted" style="margin-top:10px">Nimic din ce e aici nu părăsește telefonul. Ca să ștergi absolut tot, șterge datele aplicației Nivelo din Chrome (Setări → Setările site-urilor); dezinstalarea singură poate să nu ajungă.</p>`;
 }
 function wipePrev(){
   shConfirm('Ștergi copia jurnalului dinainte de restaurare? După asta nu mai poți reveni la ea.',
@@ -7725,11 +7886,34 @@ function cautaActualizare(){
     navigator.serviceWorker.getRegistration().then(r=>{ if(r) r.update().catch(()=>{}); }).catch(()=>{});
   }catch(e){}
 }
+/* Actualizarea fără buton (v2.14). Când versiunea nouă e deja descărcată și ieși din aplicație,
+   se aplică singură; la întoarcere ești pe același ecran, pe versiunea nouă. NU se face cu o
+   fereastră deschisă, cât timp alegi un fișier, trimiți sau tipărești ceva, ori dacă versiunea
+   nouă nu e întreagă pe telefon. Bara rămâne, pentru cine o vrea imediat. */
+let VERSIUNE_GATA=false, IN_ALTA_PARTE=false, T_TACUT=null;
+function iesiPutin(){ IN_ALTA_PARTE=true; }
+async function actualizareTacuta(){
+  try{
+    const liber=()=>document.hidden && VERSIUNE_GATA && !IN_ALTA_PARTE && !anySheet() && !(S.settings && !S.settings.accepted);
+    if(!liber()) return;
+    const intreaga=await caches.match('./index.html');
+    if(intreaga && liber()) location.reload();
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', ()=>{
+  clearTimeout(T_TACUT);
+  if(document.hidden) T_TACUT=setTimeout(actualizareTacuta, 3000); else IN_ALTA_PARTE=false;
+});
+document.addEventListener('click', ev=>{ if(ev.target && ev.target.type==='file') iesiPutin(); }, true);
+window.addEventListener('beforeprint', iesiPutin);
 function showUpdateBar(){
   const el=$('updbar');
   if(!el || el.classList.contains('on')) return;
-  el.innerHTML='<img src="icon2-192.png" alt="" width="40" height="40"><span class="ut"><b>O versiune nouă e gata.</b><span>Se aplică la reîncărcare. Jurnalul nu se atinge.</span></span>'
-    +'<button onclick="applyUpdate()">Reîncarcă</button>';
+  /* v2.14: iconița e desenată, nu cerută ca fișier. Imaginea trecea prin service worker-ul VECHI
+     exact când cel nou îi lua locul: cel nou aștepta la nesfârșit, iar „Reîncarcă" bloca pagina
+     (reprodus în Chromium: 3 din 4 încercări; fără cerere, 0 din 4). */
+  el.innerHTML=placuta('i-gluc',40)+'<span class="ut"><b>O versiune nouă e gata.</b><span>Se aplică singură când ieși din aplicație.</span></span>'
+    +'<button onclick="applyUpdate()">Aplică acum</button>';
   el.classList.add('on');
 }
 /* „Reîncarcă" făcea doar location.reload(), ceea ce nu ajunge: service worker-ul
@@ -7741,13 +7925,29 @@ function showUpdateBar(){
    fără nimic de încărcat. */
 function applyUpdate(){
   if(!navigator.onLine){ try{ location.reload(); }catch(e){} return; }
-  try{ doUpdate(); }catch(e){ try{ location.reload(); }catch(_){} }
+  /* v2.14: dacă versiunea nouă e deja întreagă pe telefon, ajunge o repornire. `doUpdate` șterge
+     toate copiile, inclusiv pe cea nouă, și depinde de rețea în secunda aceea. */
+  const greu=()=>{ try{ doUpdate(); }catch(e){ try{ location.reload(); }catch(_){} } };
+  if(!VERSIUNE_GATA){ greu(); return; }
+  caches.match('./index.html').then(c=>{ if(c) location.reload(); else greu(); }).catch(greu);
 }
 
 /* Ce s-a schimbat, pe versiuni. Se arată doar ce e mai nou decât versiunea
    cu care omul a folosit ultima dată aplicația. La prima instalare nu se arată
    nimic: cine tocmai a intrat n-are ce compara. */
 const NOUTATI=[
+  {v:'v2.14.1', ce:[
+    'ICR leagă acum și dozele făcute la până la 45 de minute de masă (înainte 25), deci se sprijină pe mai multe mese.',
+    'O bazală făcută după miezul nopții se socotește la seara dinainte: nu mai apare ca doză dublă într-o zi și lipsă în cealaltă.'
+  ]},
+  {v:'v2.14', ce:[
+    'ICR e corectat: tot ce mănânci la cel mult 45 de minute distanță e o singură masă, iar dozele din jurul ei se adună. Înainte se număra doar primul aliment, deci cifra putea ieși prea mică. E normal să vezi altă valoare.',
+    'ISF nu mai ia în calcul corecțiile făcute odată cu o masă sau cu un bolus. Pot rămâne mai puține corecții folosibile.',
+    'Dozele tipice se văd cu jumătăți (5,5 U nu mai apare ca 6 U).',
+    'Zilele unui ciclu fără sfârșit notat nu mai intră „în rest". O intrare nu mai poate avea o dată din viitor.',
+    'Butonul înapoi duce întâi la Azi. Versiunile noi se aplică singure când ieși din aplicație.',
+    'Fiecare ecran are titlul lui sus, „Sari la" e un buton cu ziua scrisă, iar în tema întunecată se vede clar ce buton e ales.'
+  ]},
   {v:'v2.13.1', ce:[
     'Bara „O versiune nouă e gata" apare și când revii în aplicație, nu doar când o pornești de la zero. Ca aplicație instalată, Nivelo de obicei nu se repornește, deci versiunile noi nu erau găsite zile întregi.'
   ]},
@@ -8323,7 +8523,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
      ca noi să prindem momentul, schimbarea service worker-ului care controlează pagina
      o arată. Doar când exista deja unul: la prima instalare nu e nimic de anunțat. */
   const aveaControler=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(aveaControler) showUpdateBar(); });
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(aveaControler){ VERSIUNE_GATA=true; showUpdateBar(); } });
 }
 PORNIT = true;   // de aici încolo, o eroare nu mai ia ecranul în primire
 momentBara(); setInterval(momentBara, 60000);
@@ -8355,6 +8555,7 @@ const VC={
   rot(x){ return Math.floor(x+0.5); },                           // la fel ca Math.round, pentru numere pozitive
   unu(x){ const y=Math.round(x*10)/10; return String(y).replace('.',','); },
   mediana(a){ if(!a.length) return 0; const b=a.slice().sort((x,y)=>x-y), k=b.length>>1; return b.length%2?b[k]:(b[k-1]+b[k])/2; },
+  medDoza(a){ const v=a.filter(x=>x>0); return v.length? VC.unu(VC.mediana(v)) : '—'; },
   medPoz(a){ const v=a.filter(x=>x>0); return v.length? String(Math.round(VC.mediana(v))) : '—'; },
   procent(a,p){ const b=a.slice().sort((x,y)=>x-y), i=(b.length-1)*p, j=Math.floor(i), k=Math.ceil(i); return j===k?b[j]:b[j]+(b[k]-b[j])*(i-j); },
   // procente care însumează 100: în jos peste tot, restul la cele mai mari zecimale
@@ -8366,8 +8567,8 @@ const VC={
   /* ---- ce ar trebui să scrie pe ecran, recalculat ---- */
   asteptat(P, acum){
     const s=S.settings, E=S.events.slice().sort((a,b)=>a.ts-b.ts), azi0=VC.miez(acum,0);
-    const cuAzi=E.some(e=>e.type==='gluc' && e.ts>=azi0);
-    const de=cuAzi?VC.miez(acum,P-1):VC.miez(acum,P), pana=cuAzi?Infinity:azi0;
+    const mane0=VC.miez(acum,-1), cuAzi=E.some(e=>e.type==='gluc' && e.ts>=azi0 && e.ts<mane0);
+    const de=cuAzi?VC.miez(acum,P-1):VC.miez(acum,P), pana=cuAzi?mane0:azi0;
     const fer=E.filter(e=>e.ts>=de && e.ts<pana), gl=fer.filter(e=>e.type==='gluc'), v=gl.map(e=>e.gluc.v);
     const o={};
     if(!v.length) return {gol:true};
@@ -8375,7 +8576,7 @@ const VC={
     let sq=0; v.forEach(x=>sq+=(x-m)*(x-m)); const sd=Math.sqrt(sq/(v.length-1));
     const zileGl=new Set(gl.map(e=>VC.cheie(e.ts))).size, zileTot=new Set(fer.map(e=>VC.cheie(e.ts))).size||1;
     o['medie']=String(VC.rot(m)); o['HbA1c estimat']=VC.unu((m+46.7)/28.7); o['măsurători']=String(v.length);
-    o['pe zi cu date']=VC.unu(v.length/zileTot); o['variabilitate (CV)']=VC.unu(sd/m*100); o['deviație standard']=String(VC.rot(sd));
+    o['pe zi cu date']=VC.unu(v.length/zileTot); o['variabilitate (CV)']=v.length>=10?VC.unu(sd/m*100):'—'; o['deviație standard']=v.length>=10?String(VC.rot(sd)):'—';
     o['zile cu glicemii']=zileGl+' din '+P; o['măsurători pe zi (toată perioada)']=VC.unu(v.length/P);
     // benzile
     const jos=s.low, sus=s.high, imparteJos=jos>54, imparteSus=sus<250;
@@ -8406,32 +8607,35 @@ const VC={
     const rap={}, baz={}, cor={}, hc={}, rapM=[{},{},{},{}], bolus=[];
     cE.forEach(e=>{ const k=VC.cheie(e.ts);
       if(e.type==='ins'){ const u=e.ins.u;
-        if(e.ins.kind==='bazala') baz[k]=(baz[k]||0)+u;
-        else { rap[k]=(rap[k]||0)+u; const mm=rapM[VC.moment(e.ts)]; mm[k]=(mm[k]||0)+u;
+        if(e.ins.kind!=='bazala'){ rap[k]=(rap[k]||0)+u; const mm=rapM[VC.moment(e.ts)]; mm[k]=(mm[k]||0)+u;
           if(e.ins.kind==='corectie') cor[k]=(cor[k]||0)+1;
           if(e.ins.kind==='bolus') bolus.push(u); } }
       if(e.type==='meal') hc[k]=(hc[k]||0)+(e.meal.hc||0); });
+    // bazala făcută între 00 și 05 ține de seara dinainte
+    E.forEach(e=>{ if(e.type!=='ins'||e.ins.kind!=='bazala') return; const t=e.ts-18000000; if(t>=c0&&t<azi0){ const k=VC.cheie(t); baz[k]=(baz[k]||0)+e.ins.u; } });
     const peZile=ob=>zile.map(k=>ob[k]||0);
-    ['dimineața','prânz','cină','seara'].forEach((n,i)=>o['rapidă '+n]=VC.medPoz(Object.values(rapM[i])));
-    o['rapidă pe zi']=VC.medPoz(peZile(rap)); o['bazală pe zi']=VC.medPoz(Object.values(baz));
-    o['corecții pe zi']=String(Math.round(VC.mediana(peZile(cor)))); o['carbohidrați pe zi']=VC.medPoz(peZile(hc));
-    o['zile complete']=String(zile.length||1); o['rapidă la masă']=VC.medPoz(bolus);
-    // ICR: fiecare masă cu bolusul nefolosit cel mai apropiat, la cel mult 25 de minute
-    const mese=cE.filter(e=>e.type==='meal'&&(e.meal.hc||0)>0), bol=cE.filter(e=>e.type==='ins'&&e.ins.kind==='bolus'), luat=new Array(bol.length).fill(false);
-    const icr=[[],[],[],[]];
-    mese.forEach(m=>{ let bi=-1, bd=Infinity;
-      bol.forEach((b,i)=>{ if(luat[i]) return; const d=Math.abs(b.ts-m.ts); if(d<bd){ bd=d; bi=i; } });
-      if(bi>=0 && bd<=25*60000){ luat[bi]=true; const u=bol[bi].ins.u;
-        if(u>0 && m.meal.hc>=5 && m.meal.hc<=200) icr[VC.moment(m.ts)].push(m.meal.hc/u); } });
+    ['dimineața','prânz','cină','seara'].forEach((n,i)=>o['rapidă '+n]=VC.medDoza(Object.values(rapM[i])));
+    o['rapidă pe zi']=VC.medDoza(peZile(rap)); o['bazală pe zi']=VC.medDoza(Object.values(baz));
+    o['corecții pe zi']=VC.unu(VC.mediana(peZile(cor))); o['carbohidrați pe zi']=VC.medPoz(peZile(hc));
+    o['zile complete']=String(zile.length||1); o['rapidă la masă']=VC.medDoza(bolus);
+    // ICR: mesele la cel mult 45 min una de alta sunt una singură; bolusurile de la cel mult 45 min de ea se adună
+    const mese=cE.filter(e=>e.type==='meal'&&(e.meal.hc||0)>0), bol=cE.filter(e=>e.type==='ins'&&e.ins.kind==='bolus');
+    const icr=[[],[],[],[]], doza=new Map();
+    bol.forEach(b=>{ const ap=mese.map(m=>[Math.abs(m.ts-b.ts), m]).filter(x=>x[0]<=2700000).sort((x,y)=>x[0]-y[0])[0];
+      if(ap) doza.set(ap[1], (doza.get(ap[1])||0)+b.ins.u); });
+    for(let i=0;i<mese.length;){ let k=i, hcM=0, uM=0;
+      do{ hcM+=mese[k].meal.hc; uM+=doza.get(mese[k])||0; k++; }while(k<mese.length && mese[k].ts-mese[k-1].ts<=2700000);
+      if(uM>0 && hcM>=5 && hcM<=200) icr[VC.moment(mese[i].ts)].push(hcM/uM);
+      i=k; }
     ['dimineața','prânz','cină','seara'].forEach((n,i)=>{ const a=icr[i].filter(x=>x>0);
       o['ICR '+n]=(a.length>=5?String(Math.round(VC.mediana(a))):'—')+(a.length?' · '+a.length:''); });
-    // ISF: corecții cu o glicemie în cele 30 min dinainte și una la 2–4 h după, fără masă sau altă insulină între
+    // ISF: corecții cu o glicemie în cele 30 min dinainte și una la 2–4 h după, fără masă sau altă insulină între ele
     const glC=cE.filter(e=>e.type==='gluc'), isf=[];
     cE.filter(e=>e.type==='ins'&&e.ins.kind==='corectie').forEach(c=>{
       const ina=glC.filter(g=>c.ts-g.ts>=0 && c.ts-g.ts<=1800000), dupa=glC.filter(g=>g.ts-c.ts>=7200000 && g.ts-c.ts<=14400000);
       if(!ina.length || !dupa.length) return;
       const gi=ina.reduce((a,b)=>(c.ts-b.ts)<(c.ts-a.ts)?b:a), gd=dupa.reduce((a,b)=>b.ts<a.ts?b:a);
-      if(cE.some(e=>(e.type==='meal'&&e.ts>c.ts&&e.ts<gd.ts)||(e.type==='ins'&&e.ts>c.ts&&e.ts<=gd.ts))) return;
+      if(cE.some(e=>(e.type==='meal'&&e.ts>=gi.ts&&e.ts<gd.ts)||(e.type==='ins'&&e.id!==c.id&&e.ts>=gi.ts&&e.ts<=gd.ts))) return;
       const sc=gi.gluc.v-gd.gluc.v; if(c.ins.u>0 && sc>0) isf.push(sc/c.ins.u); });
     o['ISF estimat']=isf.length>=10?String(Math.round(VC.mediana(isf))):'—'; o['corecții folosibile']=String(isf.length);
     // ziua tipică (doar datele graficului, la 30 și 90 de zile) și măsurătorile (la 7 zile)
@@ -8448,7 +8652,7 @@ const VC={
       const de=VC.miez(l.ts,89), pana=VC.miez(l.ts,-1);
       const g=S.events.filter(e=>e.type==='gluc'&&e.ts>=de&&e.ts<pana);
       const zile=new Set(g.map(e=>VC.cheie(e.ts))).size;
-      if(zile<45) return {ts:l.ts, txt:'fără estimare'};
+      if(zile<45) return {ts:l.ts, txt:'fără estimare: prea puține glicemii în cele 90 de zile dinainte'};
       const m=g.reduce((a,e)=>a+e.gluc.v,0)/g.length, est=Math.round((m+46.7)/28.7*10)/10, d=Math.round((l.lab.v-est)*10)/10;
       return {ts:l.ts, txt:'estimat din jurnal '+VC.unu(est)+'% · diferență '+(d>0?'+'+VC.unu(d):d<0?'−'+VC.unu(-d):'0')};
     });
