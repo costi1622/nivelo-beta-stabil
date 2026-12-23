@@ -1243,6 +1243,29 @@ html[data-theme="dark"] .sparkarie{opacity:.36}
    body:has(...) aici încetinea derularea Istoricului de ~5 ori (măsurat: 34 → 6 cadre/s) */
 #veil.noapte, #veil2.noapte{background:rgba(4,9,12,.72)}
 div[data-noapte]{color:var(--ink); color-scheme:dark}   /* și câmpurile native (ora, data) se deschid întunecat */
+
+/* ===== v2.15.1: lizibilitate. Prag: 4,5 pentru text (WCAG 1.4.3), minimum 11 px ===== */
+.fooditem .hcb.hc1 b, .fooditem .hcb.hc2 b, .fooditem .hcb.hc3 b{color:color-mix(in srgb, var(--hc-ink) 62%, #1B0F06)}
+.fooditem .hcb.hc1 small, .fooditem .hcb.hc2 small, .fooditem .hcb.hc3 small{color:color-mix(in srgb, var(--hc-ink) 40%, #1B0F06)}
+html[data-theme="dark"] .fooditem .hcb.hc1 b, html[data-theme="dark"] .fooditem .hcb.hc2 b, html[data-theme="dark"] .fooditem .hcb.hc3 b{color:#F3B68A}
+html[data-theme="dark"] .fooditem .hcb.hc1 small, html[data-theme="dark"] .fooditem .hcb.hc2 small, html[data-theme="dark"] .fooditem .hcb.hc3 small{color:#E3C4AE}
+.fooditem .hcb small{font-size:calc(11px*var(--fs))} .fooditem .hcb b{font-size:calc(14px*var(--fs))}
+.fooditem .fstar[aria-pressed="false"]{color:#768791} html[data-theme="dark"] .fooditem .fstar[aria-pressed="false"]{color:#7C909B}
+html[data-theme="dark"] .bkline button, html[data-theme="dark"] .ghidtrei .nr, html[data-theme="dark"] .empty .act, html[data-theme="dark"] #banner button, html[data-theme="dark"] #quotawarn button, html[data-theme="dark"] #savefail button:first-of-type{background:#17807D}
+.btn-danger{background:#CB3B3B} html[data-theme="dark"] .btn-danger{background:#C73E3E}
+.mini3 span{font-size:calc(11px*var(--fs)); letter-spacing:.1px} #dial .v small{font-size:11px}
+.barlabels span{font-size:calc(11.5px*var(--fs))} .baryl{font-size:calc(11px*var(--fs))}
+.bigwrap .unit{opacity:.9} #mtotal.zero, #rtotal.zero{opacity:.9}
+.qagt, .card.ghid h2 .tag{color:color-mix(in srgb, var(--tipc, var(--gc, var(--petrol))) 62%, var(--ink))} .card.ghid h2 .tag{font-size:calc(11px*var(--fs)); color:color-mix(in srgb, var(--gc) 45%, var(--ink))}
+/* „Graficul în cuvinte": săgeata lui „Ce înseamnă?", cu loc între ea și text, fără gol dedesubt */
+.sparksum summary{gap:8px; padding:6px 0; font-size:calc(12.5px*var(--fs))}
+.sparksum summary::before, .sparksum[open] summary::before{content:""; flex:none; width:7px; height:7px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(-45deg); margin:0 1px; transition:transform .2s ease}
+.sparksum[open] summary::before{transform:rotate(45deg)}
+.sparksum:not([open]){margin-bottom:-9px} details.expl:not([open]):last-child{margin-bottom:-9px}
+@media (prefers-reduced-motion:reduce){ .sparksum summary::before{transition:none} }
+/* filtrele din Istoric încap pe un rând la textul obișnuit; când nu, marginea se stinge, ca să se vadă că mai urmează */
+.hfilt{gap:6px} .hfilt .chip{padding-left:12px; padding-right:12px}
+@media (max-width:400px){ .hfilt .chip{padding-left:10px; padding-right:10px} .hfilt{gap:5px} }
 </style>
 </head>
 <body>
@@ -1342,7 +1365,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <!-- ISTORIC -->
   <section class="view" id="v-hist">
     <div id="hsearch">
-      <div class="fsearch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.4" cy="10.4" r="6.6" stroke="currentColor" stroke-width="2.4"/><path d="M15.4 15.4l4.6 4.6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input class="inp" id="q" aria-label="Caută în istoric" placeholder="Caută: aliment, notă, insulină…" oninput="renderHist()"></div>
+      <div class="fsearch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.4" cy="10.4" r="6.6" stroke="currentColor" stroke-width="2.4"/><path d="M15.4 15.4l4.6 4.6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input class="inp" id="q" aria-label="Caută în istoric" placeholder="Caută: aliment, notă, insulină…" oninput="cautaHist()"></div>
     </div>
     <div id="histbody"></div>
   </section>
@@ -1408,8 +1431,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <button class="mrow" onclick="shUpdate()"><span class="ico" aria-hidden="true" style="--mc:#3E9E6B"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.4 12a7.4 7.4 0 0 1-12.8 5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" opacity=".7"/><path d="M4.6 12a7.4 7.4 0 0 1 12.8-5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M18.6 3.4v4.4h-4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.4 20.6v-4.4h4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg></span><span>Adu versiunea nouă<small>Dacă tocmai a apărut o actualizare și încă nu a ajuns la tine</small></span></button>
       <button class="mrow" onclick="shDiag()"><span class="ico" aria-hidden="true" style="--mc:#6B7A85"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.6 4.8a5 5 0 0 1-6.6 6.4l-6.6 6.6a2 2 0 1 1-2.8-2.8l6.6-6.6a5 5 0 0 1 6.4-6.6l-3 3 .6 2.4 2.4.6z" fill="#fff"/><circle cx="5" cy="19" r=".9" fill="currentColor"/></svg></span><span>Diagnostic tehnic<small>Starea instalării, util dacă ceva nu merge</small></span></button>
     </div>
-    <p class="muted" style="padding:0 6px">Nivelo v2.15 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
-      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.15%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
+    <p class="muted" style="padding:0 6px">Nivelo v2.15.1 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
+      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.15.1%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
   </section>
 </main>
 
@@ -1498,7 +1521,7 @@ var PORNIT = false, ULTIMA_EROARE = null;
 })();
 
 /* ================= STOCARE ================= */
-const APP_VER='v2.15';
+const APP_VER='v2.15.1';
 /* Android citește manifestul — numele, iconița, scurtăturile — o singură dată, la
    instalare, și îl păstrează așa până la reinstalare. Codul se actualizează singur,
    configurarea nu. De aceea ținem minte când s-a schimbat ultima dată configurarea:
@@ -4179,7 +4202,7 @@ function noapteaHtml(){
     const band=`<rect x="${P}" y="${Y(s.high).toFixed(1)}" width="${W-2*P}" height="${Math.max(2,Y(s.low)-Y(s.high)).toFixed(1)}" rx="3" fill="var(--petrol)" opacity=".12"/>`;
     const lin=n.g.length>1 ? `<path d="${n.g.map((x,i)=>(i?'L':'M')+X(x.ts).toFixed(1)+' '+Y(x.gluc.v).toFixed(1)).join(' ')}" fill="none" stroke="var(--ink-soft)" stroke-width="1.6" opacity=".6"/>` : '';
     const pct=n.g.map(x=>`<circle cx="${X(x.ts).toFixed(1)}" cy="${Y(x.gluc.v).toFixed(1)}" r="3.6" fill="${rangeColor(x.gluc.v)}"/>`).join('');
-    const ore=[[n.de,'22'],[n.de+3*3600e3,'01'],[n.de+6*3600e3,'04'],[n.pana,'07']].map(([t,l])=>`<text x="${X(t).toFixed(1)}" y="${H+10}" font-size="9" fill="var(--ink-soft)" text-anchor="middle">${l}</text>`).join('');
+    const ore=[[n.de,'22'],[n.de+3*3600e3,'01'],[n.de+6*3600e3,'04'],[n.pana,'07']].map(([t,l])=>`<text x="${X(t).toFixed(1)}" y="${H+10}" font-size="10" fill="var(--ink-soft)" text-anchor="middle">${l}</text>`).join('');
     det=`<div class="noaptedet"><svg viewBox="0 -2 ${W} ${H+14}" preserveAspectRatio="none" aria-hidden="true" focusable="false" class="noaptesvg">${band}${lin}${pct}${ore}</svg>
       <p class="noaptetxt">${fraze.map(esc).join(' ')} <span class="muted">(22:00–07:00 · ${nUnit(n.g.length,'măsurători','o măsurătoare')})</span></p></div>`;
   }
@@ -4511,7 +4534,7 @@ function renderSpark(evs){
   const band=`<rect x="${LP}" y="${Y(s.high)}" width="${W-LP-P}" height="${Math.max(2,Y(s.low)-Y(s.high))}" fill="var(--petrol)" opacity="0.13" rx="3"/>`;
   /* Marginile țintei, scrise. Până acum banda verde arăta unde e ținta, dar nu și între
      ce valori; cine se uită rapid nu avea niciun reper numeric pe verticală. */
-  const yLab=[s.low,s.high].map(v=>`<text x="${LP-4}" y="${(Y(v)+3).toFixed(1)}" font-size="8.5" fill="var(--ink-soft)" text-anchor="end">${v}</text>`
+  const yLab=[s.low,s.high].map(v=>`<text x="${LP-4}" y="${(Y(v)+3).toFixed(1)}" font-size="10" fill="var(--ink-soft)" text-anchor="end">${v}</text>`
     +`<line x1="${LP}" y1="${Y(v).toFixed(1)}" x2="${W-P}" y2="${Y(v).toFixed(1)}" stroke="var(--petrol)" stroke-opacity=".28" stroke-width="1"/>`).join('');
   const line=pts.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
   /* v2.12.1: sub linie, o umbră colorată după intervalul valorilor (aceleași culori ca
@@ -4534,7 +4557,7 @@ function renderSpark(evs){
      câțiva centimetri. Scrisă și aici, nu adăuga nimic și, când ultimele măsurători
      sunt apropiate în timp, cădea peste punctele vecine. */
   /* Ultima etichetă e 24, nu 00: altfel ziua pare că se termină unde a început. */
-  const ticks=[0,6,12,18,24].map(h=>`<text x="${X(Math.min(h*60,1439)).toFixed(1)}" y="${H-2}" font-size="8.5" fill="var(--ink-soft)" text-anchor="middle">${two(h)}</text>`).join('');
+  const ticks=[0,6,12,18,24].map(h=>`<text x="${X(Math.min(h*60,1439)).toFixed(1)}" y="${H-2}" font-size="10" fill="var(--ink-soft)" text-anchor="middle">${two(h)}</text>`).join('');
   const rezL=sparkSummary(pts), rez=rezL.join(' ');
   // eticheta pentru cititoarele de ecran are nevoie de context („ce e imaginea asta?");
   // textul vizibil stă deja sub titlul „Graficul în cuvinte", deci acolo prefixul ar fi de prisos
@@ -4653,6 +4676,14 @@ function hKeep(e){
 function hChips(){
   return `<div class="chips hfilt">${HFILTERS.map(([v,t])=>
     `<button class="chip ${HFILT===v?'on':''}" onclick="hFilt('${v}')">${t}</button>`).join('')}</div>`;
+}
+/* Căutarea pornește când te oprești din tastat (160 ms), nu la fiecare literă: pe 15.000 de
+   intrări, fiecare literă costa ~0,2–0,3 s pe un telefon lent. Câmpul golit răspunde imediat. */
+let CAUTA_T=0;
+function cautaHist(){
+  clearTimeout(CAUTA_T); CAUTA_T=0;
+  if(!$('q').value.trim()){ renderHist(); return; }
+  CAUTA_T=setTimeout(()=>{ CAUTA_T=0; renderHist(); }, 160);
 }
 function renderHist(){
   const q=fold($('q').value.trim());
@@ -5515,8 +5546,8 @@ function masuratoriHtml(g){
       d += (!prev || x.ts-prev.ts>4*3600000) ? ' M'+pt : ' L'+pt; prev=x; });
     return d; }).join('');
   const puncte=ord.map(x=>`<circle cx="${X(ora(x.ts)).toFixed(1)}" cy="${Y(x.v).toFixed(1)}" r="2.6" fill="${rangeColor(x.v)}" stroke="var(--card)" stroke-width="1"/>`).join('');
-  const ticks=[0,6,12,18,24].map(h=>`<text x="${X(h).toFixed(1)}" y="${H-4}" font-size="9" fill="var(--ink-soft)" text-anchor="middle">${two(h)}</text>`).join('');
-  const yl=[s.low,s.high,250].filter(v=>v<yMax).map(v=>`<text x="${ML-4}" y="${(Y(v)+3).toFixed(1)}" font-size="9" fill="var(--ink-soft)" text-anchor="end">${v}</text>`
+  const ticks=[0,6,12,18,24].map(h=>`<text x="${X(h).toFixed(1)}" y="${H-4}" font-size="10" fill="var(--ink-soft)" text-anchor="middle">${two(h)}</text>`).join('');
+  const yl=[s.low,s.high,250].filter(v=>v<yMax).map(v=>`<text x="${ML-4}" y="${(Y(v)+3).toFixed(1)}" font-size="10" fill="var(--ink-soft)" text-anchor="end">${v}</text>`
     +`<line x1="${ML}" y1="${Y(v).toFixed(1)}" x2="${W-MR}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"${v===250?' stroke-dasharray="3 3"':''}/>`).join('');
   const mic=ord.reduce((a,b)=>b.v<a.v?b:a), mare=ord.reduce((a,b)=>b.v>a.v?b:a);
   const cand=x=>ZILE[new Date(x.ts).getDay()].toLowerCase()+', '+tHM(x.ts);
@@ -5551,9 +5582,12 @@ function ziuaTipicaHtml(g){
     for(let i=1;i<a.length;i++){ const p=a[i-1], q=a[i], m=(X(q.h)-X(p.h))/2;
       d+=' C'+(X(p.h)+m).toFixed(1)+' '+Y(p.md).toFixed(1)+' '+(X(q.h)-m).toFixed(1)+' '+Y(q.md).toFixed(1)+' '+X(q.h).toFixed(1)+' '+Y(q.md).toFixed(1); }
     return d; };
-  const singure=runs.filter(r=>r.length===1).map(r=>`<circle cx="${X(r[0].h).toFixed(1)}" cy="${Y(r[0].md).toFixed(1)}" r="3" fill="var(--petrol)"/>`).join('');
-  const ticks=[0,6,12,18,24].map(h=>`<text x="${X(h).toFixed(1)}" y="${H-4}" font-size="9" fill="var(--ink-soft)" text-anchor="middle">${two(h)}</text>`).join('');
-  const yl=[s.low,s.high,250].filter(v=>v<yMax).map(v=>`<text x="${ML-4}" y="${(Y(v)+3).toFixed(1)}" font-size="9" fill="var(--ink-soft)" text-anchor="end">${v}</text>`
+  /* Ora 0 și ora 24 au aceeași fereastră, deci aceeași valoare: dacă linia ajunge la 24, un
+     punct izolat la 00 ar repeta capătul ei și ar arăta ca o greșeală. */
+  const laCapat=runs.some(r=>r.length>1 && r[r.length-1].h===24);
+  const singure=runs.filter(r=>r.length===1 && !(r[0].h===0 && laCapat)).map(r=>`<circle cx="${X(r[0].h).toFixed(1)}" cy="${Y(r[0].md).toFixed(1)}" r="3" fill="var(--petrol)"/>`).join('');
+  const ticks=[0,6,12,18,24].map(h=>`<text x="${X(h).toFixed(1)}" y="${H-4}" font-size="10" fill="var(--ink-soft)" text-anchor="middle">${two(h)}</text>`).join('');
+  const yl=[s.low,s.high,250].filter(v=>v<yMax).map(v=>`<text x="${ML-4}" y="${(Y(v)+3).toFixed(1)}" font-size="10" fill="var(--ink-soft)" text-anchor="end">${v}</text>`
     +`<line x1="${ML}" y1="${Y(v).toFixed(1)}" x2="${W-MR}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"${v===250?' stroke-dasharray="3 3"':''}/>`).join('');
   // rezumatul în cuvinte: mediana tipică pe fiecare moment al zilei
   /* v2.12: numele urmează momentele din restul aplicației (Cină = 17–21, Seara / noaptea = după 21).
@@ -8243,6 +8277,10 @@ function applyUpdate(){
    cu care omul a folosit ultima dată aplicația. La prima instalare nu se arată
    nimic: cine tocmai a intrat n-are ce compara. */
 const NOUTATI=[
+  {v:'v2.15.1', ce:[
+    'Se citește mai ușor: carbohidrații din Alimente, butoanele pe tema întunecată și scrisul mic de pe Azi și de pe grafice.',
+    'Căutarea din Istoric așteaptă o clipă până termini de scris, deci nu mai îngreunează tastatul.'
+  ]},
   {v:'v2.15', ce:[
     'Backup automat: aplicația face singură o copie pe zi. Din Mai mult, Backup automat, alegi o dată un dosar de pe telefon și scrie și acolo, în afara Chrome.',
     'Orice copie se poate pune la loc dintr-o atingere, cu anulare.',
