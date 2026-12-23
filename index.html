@@ -510,7 +510,16 @@ h3.antet .tipico{flex:none; width:calc(30px*var(--fs)); height:calc(30px*var(--f
 h3.antet .tipico svg{width:62%; height:62%}
 @media (prefers-reduced-motion:reduce){ #sheet.nascut::after{animation:none} }
 .frow{margin-bottom:13px}
-#noapte:empty{display:none}
+#noapte:empty,#bazrand:empty{display:none}
+#bazrand{margin-top:6px; border-top:1px solid var(--line); padding-top:4px}
+.bazrand .nt2{flex:1 1 auto; font-size:calc(14px*var(--fs)); color:var(--ink)} .bazrand .bzr{color:var(--petrol); font-weight:700; font-size:calc(14px*var(--fs))}
+.bazrand .bzr .nchev{transform:rotate(-45deg); margin:0 2px 0 7px; border-color:var(--petrol)}
+.bazrand .bzi{flex:none; width:10px; height:10px; border-radius:50%; background:#3F5E8C; margin:0 3px}
+html[data-theme="dark"] .bazrand .bzi{background:#8FA8C4}
+.copcard{padding:13px 14px} .copcard > p{margin:5px 0 10px; font-size:calc(14px*var(--fs))} .copcard > p.muted{margin:8px 0 0}
+.copie{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--line)}
+.copie b,.copie small{display:block} .copie b{font-size:calc(14px*var(--fs))} .copie small{color:var(--ink-soft); font-size:calc(12.5px*var(--fs))} .copie .chip{flex:none}
+html[data-theme="dark"] #sheet .copcard{background:var(--paper)}
 #noapte{margin-top:6px; border-top:1px solid var(--line); padding-top:4px}
 .noapterand{display:flex; flex-wrap:wrap; align-items:center; gap:2px 7px; width:100%; min-height:44px; padding:4px 2px; text-align:left; font-size:calc(13px*var(--fs)); color:var(--ink-soft)}
 .noapterand .dpi{flex:none; width:calc(17px*var(--fs)); height:calc(17px*var(--fs)); background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M19.2 14.6A7.6 7.6 0 1 1 10.1 4a6.1 6.1 0 0 0 9.1 10.6z%22 fill=%22%237F8FD8%22/%3E%3C/svg%3E") center/contain no-repeat}
@@ -1317,6 +1326,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="mini3" id="mini3"></div>
       <div id="spark"></div>
       <div id="noapte"></div>
+      <div id="bazrand"></div>
     </div>
     <div id="quick">
       <button onclick="shGluc()"><span class="ico i-gluc" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5.3 18.2a8.4 8.4 0 1 1 13.4 0" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="2.2" stroke-linecap="round"/><path d="M5.3 18.2a8.4 8.4 0 0 1 9.6-13.1" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M12 7.4c2.5 3 3.9 5 3.9 6.9a3.9 3.9 0 0 1-7.8 0c0-1.9 1.4-3.9 3.9-6.9z" fill="#fff"/><path d="M10.3 13.9c-.3.6-.4 1.3-.3 1.9" fill="none" stroke="#0E7C7B" stroke-opacity=".5" stroke-width="1.1" stroke-linecap="round"/></svg></span>Glicemie</button>
@@ -1364,6 +1374,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <div class="card">
       <h2>Date & siguranță</h2>
       <button class="mrow" onclick="backupNow()"><span class="ico" aria-hidden="true" style="--mc:#0E7C7B"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5.2 3.6h10.9l3.7 3.7v11.5a1.6 1.6 0 0 1-1.6 1.6H5.2a1.6 1.6 0 0 1-1.6-1.6V5.2a1.6 1.6 0 0 1 1.6-1.6z" fill="#fff"/><rect x="7.2" y="3.6" width="8" height="5.4" rx=".8" fill="currentColor" opacity=".55"/><rect x="12.2" y="4.6" width="1.8" height="3.4" rx=".5" fill="#fff"/><rect x="6.6" y="12.4" width="10.8" height="6.2" rx="1.2" fill="currentColor" opacity=".55"/></svg></span><span>Backup acum<small id="bkinfo">Salvează tot jurnalul într-un fișier</small></span></button>
+      <button class="mrow" onclick="shCopii()"><span class="ico" aria-hidden="true" style="--mc:#2F7FA0"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2.8l7.4 2.8v5.8c0 4.6-3 8.2-7.4 10-4.400-1.800-7.400-5.400-7.400-10V5.600z" fill="#fff"/><path d="M15.600 10.200a4 4 0 1 0 .3 3M15.900 7.900v2.500h-2.500" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Backup automat<small id="autoinfo"></small></span></button>
       <button class="mrow" onclick="cuAsteptare(this,'Se pregătește fișierul…',exportXLSX)"><span class="ico" aria-hidden="true" style="--mc:#2E8B57"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="3.6" y="4" width="16.8" height="16" rx="2.4" fill="#fff"/><path d="M3.6 9.4h16.8M3.6 14.6h16.8M9.4 4v16" stroke="currentColor" stroke-width="1.6" opacity=".55"/><rect x="3.6" y="4" width="16.8" height="5.4" rx="2.4" fill="#fff"/><path d="M3.6 9.4h16.8" stroke="currentColor" stroke-width="1.6" opacity=".7"/></svg></span><span>Export Excel (.xlsx)<small>Fișier Excel cu două foi: jurnalul și biblioteca de alimente</small></span></button>
       <button class="mrow" onclick="cuAsteptare(this,'Se pregătește fișierul…',exportCSV)"><span class="ico" aria-hidden="true" style="--mc:#4F7FB0"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 2.8h8.4l4.8 4.8v12a1.6 1.6 0 0 1-1.6 1.6H6a1.6 1.6 0 0 1-1.6-1.6V4.4A1.6 1.6 0 0 1 6 2.8z" fill="#fff"/><path d="M14.4 2.8v4.8h4.8" fill="currentColor" opacity=".45"/><path d="M7.8 11.6h8.4M7.8 14.6h8.4M7.8 17.6h5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity=".6"/></svg></span><span>Export CSV<small>Tabel simplu, bun pentru reimport în Nivelo</small></span></button>
       <button class="mrow" onclick="document.getElementById('impfile').click()"><span class="ico" aria-hidden="true" style="--mc:#5B6FB8"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3.8 13.4h4.6l1.6 2.6h4l1.6-2.6h4.6v5a2 2 0 0 1-2 2H5.8a2 2 0 0 1-2-2z" fill="#fff"/><path d="M12 3.4v8.4M8.4 8.4L12 12l3.6-3.6" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Import<small>Backup Nivelo (.json) sau tabel CSV</small></span></button>
@@ -1397,8 +1408,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <button class="mrow" onclick="shUpdate()"><span class="ico" aria-hidden="true" style="--mc:#3E9E6B"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.4 12a7.4 7.4 0 0 1-12.8 5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" opacity=".7"/><path d="M4.6 12a7.4 7.4 0 0 1 12.8-5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M18.6 3.4v4.4h-4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.4 20.6v-4.4h4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg></span><span>Adu versiunea nouă<small>Dacă tocmai a apărut o actualizare și încă nu a ajuns la tine</small></span></button>
       <button class="mrow" onclick="shDiag()"><span class="ico" aria-hidden="true" style="--mc:#6B7A85"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.6 4.8a5 5 0 0 1-6.6 6.4l-6.6 6.6a2 2 0 1 1-2.8-2.8l6.6-6.6a5 5 0 0 1 6.4-6.6l-3 3 .6 2.4 2.4.6z" fill="#fff"/><circle cx="5" cy="19" r=".9" fill="currentColor"/></svg></span><span>Diagnostic tehnic<small>Starea instalării, util dacă ceva nu merge</small></span></button>
     </div>
-    <p class="muted" style="padding:0 6px">Nivelo v2.14.1 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
-      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.14.1%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
+    <p class="muted" style="padding:0 6px">Nivelo v2.15 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
+      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.15%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
   </section>
 </main>
 
@@ -1487,7 +1498,7 @@ var PORNIT = false, ULTIMA_EROARE = null;
 })();
 
 /* ================= STOCARE ================= */
-const APP_VER='v2.14.1';
+const APP_VER='v2.15';
 /* Android citește manifestul — numele, iconița, scurtăturile — o singură dată, la
    instalare, și îl păstrează așa până la reinstalare. Codul se actualizează singur,
    configurarea nu. De aceea ținem minte când s-a schimbat ultima dată configurarea:
@@ -1543,6 +1554,10 @@ function bumpRev(){
    tot scriptul exact pe calea de avarie pe care voiam s-o tratăm. Deci: aici, sus. */
 const RESCUE_KEY = KEY+'_avariat';
 let LOAD_PROBLEM = null;   // null | 'ilizibil' | 'structura'
+/* v2.15: textul care nu s-a putut citi, și zăvorul pus pe scriere până e copiat undeva. Copia
+   din localStorage nu mai încape când jurnalul trece de ~2,5 MB (după vreo zece ani), iar
+   eșecul era tăcut: prima salvare de după ar fi șters originalul. */
+let RAW_AVARIAT = null, SCRIERE_BLOCATA = false;
 let EV_DROPPED = 0;        // intrări cu conținut incomplet, lăsate deoparte la citire
 /* Un eveniment e desenabil doar dacă tipul lui își are conținutul. O intrare „gluc"
    fără obiectul .gluc trece orice verificare de formă și apoi rupe Statisticile,
@@ -1701,7 +1716,10 @@ function load(){
   }
   LOAD_PROBLEM = lizibil ? 'structura' : 'ilizibil';
   // Prima copie de salvare câștigă: e cea mai apropiată de datele reale.
-  try{ if(!localStorage.getItem(RESCUE_KEY)) localStorage.setItem(RESCUE_KEY, raw); }catch(e){}
+  RAW_AVARIAT = raw;
+  try{ if(!localStorage.getItem(RESCUE_KEY)) localStorage.setItem(RESCUE_KEY, raw);
+       SCRIERE_BLOCATA = localStorage.getItem(RESCUE_KEY)!==raw; }
+  catch(e){ SCRIERE_BLOCATA = true; }       // `adunaJurnalul` îl copiază în IndexedDB și ridică zăvorul
   return freshState();
 }
 /* Intrările pe care versiunea asta nu le poate desena merg în `evInvalid` (păstrate,
@@ -1722,7 +1740,7 @@ function separaInvalide(d){
   EV_DROPPED = d.evInvalid.length;
 }
 function rescueSize(){
-  try{ return (localStorage.getItem(RESCUE_KEY)||'').length; }catch(e){ return 0; }
+  try{ return (localStorage.getItem(RESCUE_KEY)||'').length || (RAW_AVARIAT||'').length; }catch(e){ return (RAW_AVARIAT||'').length; }
 }
 /* ================= A DOUA COPIE LOCALĂ (IndexedDB) =================
    localStorage e un singur loc: dacă textul de acolo se strică, jurnalul e pierdut,
@@ -1742,6 +1760,7 @@ const IDB_PREV='inainte_de_restaurare';
 /* Jurnalul propriu-zis, când a depășit localStorage. Rând separat de oglindă: oglinda
    rămâne o copie de siguranță a jurnalului, nu jurnalul însuși. */
 const IDB_JURNAL='jurnal';
+const IDB_AVARIAT='avariat';   // textul original al unui jurnal care nu s-a putut citi
 function idbOpen(){
   return new Promise((res,rej)=>{
     try{
@@ -1756,7 +1775,7 @@ async function idbSave(text, row){
   try{
     const db=await idbOpen();
     await new Promise((res,rej)=>{
-      const tx=db.transaction(IDB_STORE,'readwrite');
+      const tx=db.transaction(IDB_STORE,'readwrite',{durability:'strict'});   // confirmat abia când e pe disc
       tx.objectStore(IDB_STORE).put({ts:Date.now(), text}, row||IDB_ROW);
       tx.oncomplete=res; tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error);
     });
@@ -1775,6 +1794,15 @@ async function idbDelete(row){
     db.close();
     return true;
   }catch(e){ return false; }
+}
+/* Textul brut al unui rând: null dacă nu există, eroare dacă depozitul nu răspunde. Cele două
+   nu au voie să arate la fel: „nu răspunde" nu înseamnă „e gol". */
+async function idbRaw(row){
+  const db=await idbOpen();
+  try{ return await new Promise((res,rej)=>{
+    const q=db.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).get(row);
+    q.onsuccess=()=>res(q.result && q.result.text ? q.result.text : null); q.onerror=()=>rej(q.error); });
+  } finally{ db.close(); }
 }
 async function idbLoad(row){
   try{
@@ -1807,7 +1835,7 @@ function mirrorSoon(){
 /* Oferta de recuperare din oglindă, folosită când localStorage nu se poate citi
    sau e gol deși oglinda are date. */
 async function offerMirror(reason){
-  const m=await idbLoad();
+  const m=await ceaMaiBunaCopie();
   if(!m || !m.n) return false;
   const cand=m.data;
   const cat = m.ts ? dNice(m.ts)+' '+tHM(m.ts) : 'necunoscut';
@@ -1823,8 +1851,8 @@ async function offerMirror(reason){
 let MIRROR_CAND=null;
 function useMirror(){
   if(!MIRROR_CAND){ closeSheet(); return; }
-  S=MIRROR_CAND; MIRROR_CAND=null;
-  sortEv();
+  S=MIRROR_CAND; MIRROR_CAND=null; SCRIERE_BLOCATA=false; LOAD_PROBLEM=null;
+  separaInvalide(S); sortEv();
   if(save()){
     // Jurnalul e recuperat, deci datele puse deoparte după avarie nu mai au rost:
     // le ștergem, ca să nu rămână o copie veche pe telefon fără motiv.
@@ -1838,6 +1866,8 @@ function useMirror(){
 async function downloadRescue(){
   let raw='';
   try{ raw=localStorage.getItem(RESCUE_KEY)||''; }catch(e){}
+  if(!raw) raw=RAW_AVARIAT||'';
+  if(!raw) try{ raw=await idbRaw(IDB_AVARIAT)||''; }catch(e){}
   if(!raw){ toast('Nu mai găsesc fișierul avariat'); return; }
   const name='Nivelo_date_avariate_'+dKey(Date.now())+'.txt';
   await downloadOrShare(name, 'text/plain', raw);
@@ -1855,7 +1885,7 @@ function shLoadProblem(){
     <button class="btn btn-g" onclick="closeSheet(); offerMirror('Caut a doua copie din telefon.').then(g=>{ if(!g) toast('Nu am găsit o a doua copie'); })">Caută o copie în telefon</button>
     <button class="btn btn-g" onclick="downloadRescue()">Salvează copia datelor originale</button>
     <button class="btn btn-g" onclick="sendFeedback('citire')">Scrie-i autorului ce s-a întâmplat</button>
-    <button class="btn btn-g" onclick="closeSheet()">Continui cu jurnal gol</button>`);
+    <button class="btn btn-g" onclick="SCRIERE_BLOCATA=false; closeSheet()">Continui cu jurnal gol</button>`);
 }
 /* Scrierea în localStorage POATE eșua: spațiu plin (pe iOS cota e mult mai mică
    decât pe Android), mod privat, sau storage blocat de browser. Dacă nu prindem
@@ -1885,52 +1915,239 @@ function undeStaJurnalul(){
 function save(){
   /* Verificăm înainte de scriere dacă a intervenit altă fereastră. Dacă da, nu scriem:
      jurnalul din memoria noastră e mai vechi decât cel de pe telefon. */
+  if(SCRIERE_BLOCATA){ SAVE_FAILED=true; try{ showSaveFail(); }catch(_){} return false; }
   if(readRev()!==MY_REV && !CONFLICT_ON){ shConflict(); return false; }
   DAYMAP=null; MASA_IDX=null;   // datele se schimbă, deci harta zilelor nu mai e valabilă
   let txt;
   try{ txt=JSON.stringify(codeaza(S)); }
   catch(e){ SAVE_FAILED=true; try{ showSaveFail(); }catch(_){} return false; }
 
+  /* v2.15: o scădere bruscă (peste o cincime din jurnal dispare dintr-o dată) e fie o restaurare,
+     fie o greșeală. În ambele cazuri, ce era pe telefon se pune întâi deoparte. */
+  const scade = N_ULTIM>100 && S.events.length<N_ULTIM*0.8; N_ULTIM=S.events.length;
   if(undeStaJurnalul()==='ls'){
+    if(scade) try{ const v=localStorage.getItem(KEY); if(v) salveazaCopie('s'+Date.now(), v); }catch(e){}
     try{
-      localStorage.setItem(KEY, txt);
+      localStorage.setItem(KEY, txt); LS_NR++;
       bumpRev();
       if(SAVE_FAILED){ SAVE_FAILED=false; const el=$('savefail'); if(el) el.style.display='none'; }
       mirrorSoon();   // a doua copie locală, scrisă rar și fără să blocheze nimic
+      if(typeof PORNIT!=='undefined' && PORNIT) backupAutoCurand(60e3);
       return true;
     }catch(e){
       /* Nu mai încape. Mutăm jurnalul în IndexedDB — dar NU ștergem nimic din
          localStorage până nu confirmăm că scrierea de acolo a reușit. */
-      muta(txt);
-      return true;      // scrierea e în curs; dacă eșuează, muta() ridică steagul
+      scrieIdb(txt);
+      return true;      // scrierea e în curs; dacă eșuează, scrieIdb() ridică steagul
     }
   }
   // deja mutat: scriem în IndexedDB, iar revizia avansează abia după confirmare
-  scrieIdb(txt);
+  scrieIdb(txt, scade);
   return true;
 }
-/* Mutarea propriu-zisă, o singură dată în viața aplicației. Ordinea contează:
-   întâi scriem în locul nou, abia apoi marcăm mutarea, abia apoi eliberăm locul vechi. */
-function muta(txt){
-  idbSave(txt, IDB_JURNAL).then(ok=>{
-    if(!ok){ SAVE_FAILED=true; try{ showSaveFail(); }catch(_){} return; }
-    try{ localStorage.setItem(UNDE_KEY,'idb'); }catch(e){}
-    /* Jurnalul vechi din localStorage se scoate ABIA acum, și doar dacă marcajul a
-       prins: altfel am rămâne cu date doar în IndexedDB și cu o aplicație care le
-       caută în localStorage. */
-    if(undeStaJurnalul()==='idb'){ try{ localStorage.removeItem(KEY); }catch(e){} }
-    bumpRev();
-    if(SAVE_FAILED){ SAVE_FAILED=false; const el=$('savefail'); if(el) el.style.display='none'; }
-    try{ toast('Jurnalul a trecut într-un spațiu mai mare'); }catch(e){}
-  });
+/* Scrierea în IndexedDB, una câte una (v2.15). Fiecare salvare pornea propria scriere, iar două
+   apropiate se puteau termina în ordine inversă, cu cea veche deasupra. Acum e un singur rând:
+   cât timp se scrie, se ține minte doar ultima variantă și se scrie apoi pe ea.
+
+   Tot aici se face și mutarea din localStorage, o singură dată în viața aplicației. Ordinea
+   contează: scriem în locul nou, marcăm mutarea, abia apoi eliberăm locul vechi. */
+let N_ULTIM=0, LS_NR=0, IDB_ASTEAPTA=null, IDB_LUCREAZA=false;
+function scrieIdb(txt, scade){
+  IDB_ASTEAPTA={txt, scade:scade || !!(IDB_ASTEAPTA && IDB_ASTEAPTA.scade), nr:LS_NR};
+  if(IDB_LUCREAZA) return;
+  IDB_LUCREAZA=true;
+  (async()=>{
+    while(IDB_ASTEAPTA){
+      const x=IDB_ASTEAPTA; IDB_ASTEAPTA=null;
+      if(x.scade) try{ const v=await idbRaw(IDB_JURNAL); if(v) await salveazaCopie('s'+Date.now(), v); }catch(e){}
+      const ok=await idbSave(x.txt, IDB_JURNAL);
+      if(!ok){ SAVE_FAILED=true; try{ showSaveFail(); }catch(_){} continue; }
+      if(undeStaJurnalul()!=='idb'){
+        if(x.nr!==LS_NR) continue;           // între timp a încăput din nou în localStorage: acolo e varianta bună
+        try{ localStorage.setItem(UNDE_KEY,'idb'); }catch(e){}
+        if(undeStaJurnalul()!=='idb'){ SAVE_FAILED=true; try{ showSaveFail(); }catch(_){} continue; }
+        try{ localStorage.removeItem(KEY); }catch(e){}
+        try{ toast('Jurnalul a trecut într-un spațiu mai mare'); }catch(e){}
+      }
+      bumpRev();
+      if(SAVE_FAILED){ SAVE_FAILED=false; const el=$('savefail'); if(el) el.style.display='none'; }
+    }
+    IDB_LUCREAZA=false;
+    if(PORNIT) backupAutoCurand(60e3);
+    mirrorSoon();    // a doua copie se ține și după mutare; până la v2.14 se oprea exact atunci
+  })();
 }
-function scrieIdb(txt){
-  idbSave(txt, IDB_JURNAL).then(ok=>{
-    if(!ok){ SAVE_FAILED=true; try{ showSaveFail(); }catch(_){} return; }
-    bumpRev();
-    if(SAVE_FAILED){ SAVE_FAILED=false; const el=$('savefail'); if(el) el.style.display='none'; }
-  });
+
+/* ================= BACKUP AUTOMAT (v2.15) =================
+   Trei cercuri, fiecare pentru alt fel de pierdere:
+   1. COPII ÎN APLICAȚIE, pe zile. Oglinda de mai sus se rescrie la 4 secunde după orice salvare,
+      deci o greșeală ajunge și în ea. Copiile pe zile rămân: 14 zile, 8 săptămâni, 24 de luni și
+      câte una pe an, pentru totdeauna. Comprimate, cu sumă de control, recitite după scriere.
+   2. DOSAR PE TELEFON, ales de om o singură dată. Fișiere obișnuite, în afara memoriei Chrome:
+      supraviețuiesc dezinstalării și ștergerii datelor din browser.
+   3. ÎN AFARA TELEFONULUI: rămâne „Backup acum", cu îndemnul lui săptămânal. Un telefon pierdut nu
+      poate fi acoperit de nimic care stă pe el, iar aplicația nu trimite singură nimic nicăieri.
+   Totul e tăcut la erori: dacă un cerc nu merge, celelalte și jurnalul nu sunt atinse. */
+const COPII_DB='nivelo_copii';
+function copiiOpen(){
+  return new Promise((res,rej)=>{ try{
+    const q=indexedDB.open(COPII_DB,1);
+    q.onupgradeneeded=()=>{ ['date','meta','cfg'].forEach(n=>{ try{ q.result.createObjectStore(n); }catch(e){} }); };
+    q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error);
+  }catch(e){ rej(e); } });
 }
+async function copiiTx(mod, fn){
+  const db=await copiiOpen();
+  try{ return await new Promise((res,rej)=>{ let rez;
+    const tx=db.transaction(['date','meta','cfg'], mod);
+    const q=fn(n=>tx.objectStore(n)); if(q) q.onsuccess=()=>{ rez=q.result; };
+    tx.oncomplete=()=>res(rez); tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error); });
+  } finally{ db.close(); }
+}
+async function trece(bytes, flux){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(flux)).arrayBuffer()); }
+async function salveazaCopie(id, txt){
+  try{
+    const d=interpreteaza(txt); if(!d || !d.events.length) return false;
+    const brut=new TextEncoder().encode(txt), crc=crc32(brut);
+    let date=brut, gz=false;
+    if(typeof CompressionStream==='function') try{ date=await trece(brut, new CompressionStream('gzip')); gz=true; }catch(e){ date=brut; }
+    const meta={id, ts:Date.now(), n:d.events.length, marime:date.length, crc, gz};
+    await copiiTx('readwrite', st=>{ st('date').put(date, id); st('meta').put(meta, id); });
+    if(!await citesteCopie(id)){ await stergeCopii([id]); return false; }     // recitită și verificată
+    const m=await listaCopii(), tin=copiiDePastrat(m.map(x=>x.id));
+    await stergeCopii(m.map(x=>x.id).filter(x=>!tin.has(x)));
+    return true;
+  }catch(e){ return false; }
+}
+async function stergeCopii(ids){ if(ids.length) await copiiTx('readwrite', st=>{ ids.forEach(i=>{ st('date').delete(i); st('meta').delete(i); }); }); }
+async function listaCopii(){ try{ return (await copiiTx('readonly', st=>st('meta').getAll())||[]).sort((a,b)=>b.ts-a.ts); }catch(e){ return []; } }
+async function citesteCopie(id){
+  try{
+    const m=await copiiTx('readonly', st=>st('meta').get(id)), date=await copiiTx('readonly', st=>st('date').get(id));
+    if(!m || !date) return null;
+    const brut=m.gz ? await trece(date, new DecompressionStream('gzip')) : date;
+    if(crc32(brut)!==m.crc) return null;
+    const d=interpreteaza(new TextDecoder().decode(brut));
+    return d && d.events.length===m.n ? {data:d, ts:m.ts, n:m.n} : null;
+  }catch(e){ return null; }
+}
+/* Ce se păstrează. `z2026-12-23` = copia unei zile, `s…` = pusă deoparte la o scădere bruscă.
+   Aceeași regulă și pentru fișierele din dosar. */
+function copiiDePastrat(ids){
+  const tin=new Set(), z=ids.filter(i=>/^z\d{4}-/.test(i)).sort().reverse();
+  z.slice(0,14).forEach(i=>tin.add(i));
+  const prima=(cheie, cate)=>{ const v=new Set(); z.forEach(i=>{ const k=cheie(i.slice(1)); if(!v.has(k) && v.size<cate){ v.add(k); tin.add(i); } }); };
+  prima(k=>Math.floor((Date.parse(k+'T00:00:00Z')/MS_D+3)/7), 8);
+  prima(k=>k.slice(0,7), 24);
+  prima(k=>k.slice(0,4), Infinity);
+  ids.filter(i=>i[0]==='s').sort().reverse().slice(0,5).forEach(i=>tin.add(i));
+  return tin;
+}
+/* Cea mai bună variantă din telefon, când jurnalul nu se poate citi: cea mai nouă dintre cele care
+   nu sunt mult mai mici decât cea mai mare. O oglindă nouă, dar aproape goală, nu câștigă. */
+async function ceaMaiBunaCopie(){
+  const c=[await idbLoad(), await idbLoad(IDB_JURNAL)].filter(x=>x && x.n);
+  const l=(await listaCopii()).slice(0,20), max=Math.max(0, ...c.map(x=>x.n), ...l.map(x=>x.n));
+  for(const m of l.filter(x=>x.n>=max*0.8).slice(0,5)){ const x=await citesteCopie(m.id); if(x){ c.push(x); break; } }
+  return c.filter(x=>x.n>=max*0.8).sort((a,b)=>b.ts-a.ts)[0] || c.sort((a,b)=>b.n-a.n)[0] || null;
+}
+
+/* ── Dosarul de pe telefon ── */
+const DOSAR_KEY='nivelo_dosar';           // {nume, ts, n, rev}: ultima scriere reușită
+let DOSAR_STARE='', AUTO_LUCREAZA=false, AUTO_T=null;   // '' | 'cere' (permisiunea) | 'eroare'
+const poateDosar=()=>typeof window.showDirectoryPicker==='function';
+function dosarInfo(){ try{ return JSON.parse(localStorage.getItem(DOSAR_KEY))||null; }catch(e){ return null; } }
+const numeAuto=()=>'Nivelo_auto_'+(fold(S.settings.name).replace(/[^a-z0-9]+/g,'')||'profil')+'_';
+async function scrieInDosar(gest){
+  let d=null; try{ d=await copiiTx('readonly', st=>st('cfg').get('dosar')); }catch(e){}
+  if(!d || !S.events.length) return false;
+  try{
+    let p=await d.queryPermission({mode:'readwrite'});
+    if(p!=='granted' && gest) p=await d.requestPermission({mode:'readwrite'});
+    if(p!=='granted'){ DOSAR_STARE='cere'; return false; }
+    const vechi=dosarInfo()||{}, pre=numeAuto(), txt=JSON.stringify(S), rev=readRev(), n=S.events.length;
+    // mult mai puține intrări decât data trecută: fișierul primește și ora, ca să nu-l înlocuiască pe cel bun
+    const nume=pre+dKey(Date.now())+(vechi.n>100 && n<vechi.n*0.8 ? '_'+tHM(Date.now()).replace(':','') : '')+'.json';
+    const f=await d.getFileHandle(nume,{create:true}), w=await f.createWritable();
+    await w.write(txt); await w.close();
+    if(await (await f.getFile()).text()!==txt) throw new Error('fișierul scris nu e identic');
+    try{ localStorage.setItem(DOSAR_KEY, JSON.stringify({nume:d.name, fisier:nume, ts:Date.now(), n, rev})); }catch(e){}
+    DOSAR_STARE='';
+    try{                                    // curățenia atinge doar fișierele făcute de aplicație, pentru acest profil
+      const ale=[]; for await(const x of d.keys()){ const m=x.startsWith(pre) && x.slice(pre.length).match(/^(\d{4}-\d\d-\d\d)\.json$/); if(m) ale.push('z'+m[1]); }
+      const tin=copiiDePastrat(ale); for(const z of ale) if(!tin.has(z)) await d.removeEntry(pre+z.slice(1)+'.json');
+    }catch(e){}
+    return true;
+  }catch(e){ DOSAR_STARE='eroare'; return false; }
+}
+/* Când se face: la câteva secunde după pornire sau revenire și la un minut după o notare, dacă s-a
+   schimbat ceva și a trecut o oră de la copia dinainte. Doar cu aplicația pe ecran: în fundal,
+   Android o poate opri la jumătatea scrierii. */
+function backupAutoCurand(ms){ clearTimeout(AUTO_T); AUTO_T=setTimeout(()=>{ backupAuto().catch(()=>{}); }, ms); }
+async function backupAuto(){
+  if(AUTO_LUCREAZA || document.hidden || SAVE_FAILED || SCRIERE_BLOCATA || LOAD_PROBLEM || S.events.length<=3) return;
+  AUTO_LUCREAZA=true;
+  try{
+    const id='z'+dKey(Date.now()), rev=readRev(), ult=(await listaCopii()).find(x=>x.id[0]==='z');
+    if(!ult || ult.id!==id || (AUTO_REV!==rev && Date.now()-ult.ts>3600e3)){ if(await salveazaCopie(id, JSON.stringify(codeaza(S)))) AUTO_REV=rev; }
+    const i=dosarInfo();
+    if(i && (DOSAR_STARE || dKey(i.ts)!==dKey(Date.now()) || (i.rev!==rev && Date.now()-i.ts>3600e3))) await scrieInDosar(false);
+  } finally{ AUTO_LUCREAZA=false; }
+  try{ renderBkLine(); renderMore(); }catch(e){}
+}
+let AUTO_REV=-1;
+async function alegeDosar(){
+  if(typeof iesiPutin==='function') iesiPutin();
+  let d; try{ d=await window.showDirectoryPicker({id:'nivelo', mode:'readwrite', startIn:'documents'}); }catch(e){ if(e && e.name!=='AbortError') toast('Dosarul nu a putut fi deschis'); return; }
+  try{ await copiiTx('readwrite', st=>st('cfg').put(d,'dosar')); }catch(e){ toast('Dosarul nu a putut fi ținut minte'); return; }
+  const ok=await scrieInDosar(true);
+  renderBkLine(); renderMore(); shCopii();
+  if(ok) toast('Backup automat pornit', true);
+  else shAlert('Nu am reușit să scriu în „'+d.name+'”. Alege alt dosar, de exemplu unul nou, „Nivelo”, în Documente.', {ic:'⚠️', title:'Dosarul nu poate fi folosit'});
+}
+async function opresteDosar(){ try{ await copiiTx('readwrite', st=>st('cfg').delete('dosar')); localStorage.removeItem(DOSAR_KEY); }catch(e){} DOSAR_STARE=''; renderBkLine(); renderMore(); shCopii(); }
+async function dosarAcum(){ const ok=await scrieInDosar(true); renderBkLine(); renderMore(); toast(ok?'Copie scrisă și verificată':'Copia nu s-a putut scrie', ok); if($('copiibody')) shCopii(); }
+function autoText(){
+  const i=dosarInfo();
+  if(DOSAR_STARE==='cere') return 'Așteaptă permisiunea ta pentru dosar';
+  if(DOSAR_STARE==='eroare') return 'Dosarul nu mai poate fi scris';
+  if(i) return 'Dosar „'+i.nume+'” · '+candText(i.ts);
+  return poateDosar() ? 'Copii zilnice în aplicație. Alege și un dosar.' : 'Copii zilnice în aplicație';
+}
+async function shCopii(){
+  openSheet(`${antetInfo('copii','Backup automat')}<div id="copiibody"><p class="muted">Se verifică…</p></div>
+    <button class="btn btn-g" style="margin-top:12px" onclick="closeSheet()">Închide</button>`);
+  const l=await listaCopii(), i=dosarInfo(), el=$('copiibody'); if(!el) return;
+  const kb=x=>x<1048576?Math.max(1,Math.round(x/1024))+' KB':fmtN(x/1048576)+' MB';
+  const rand=m=>`<div class="copie"><span><b>${esc(dNice(m.ts).replace(/^\S+, /,''))}, ${tHM(m.ts)}</b><small>${nUnit(m.n,'intrări','o intrare')} · ${kb(m.marime)}${m.id[0]==='s'?' · înainte de o scădere bruscă':''}</small></span><button class="chip" onclick="puneCopia('${m.id}')">Pune la loc</button></div>`;
+  el.innerHTML=`<div class="card copcard"><b>1 · Dosar pe telefon</b>
+      ${i?`<p>${DOSAR_STARE==='cere'?'Telefonul cere din nou permisiunea pentru dosarul':DOSAR_STARE==='eroare'?'Nu mai pot scrie în dosarul':'Scriu zilnic în dosarul'} <b>„${esc(i.nume)}”</b>. Ultima copie: ${candText(i.ts)}, ${nUnit(i.n,'intrări','o intrare')}, verificată.</p>
+        <button class="btn btn-p" onclick="dosarAcum()">${DOSAR_STARE==='cere'?'Dă permisiunea':'Scrie o copie acum'}</button>
+        <div class="rowflex"><button class="btn btn-g" onclick="alegeDosar()">Alt dosar</button><button class="btn btn-g" onclick="opresteDosar()">Oprește</button></div>`
+      :poateDosar()?`<p>Alegi o singură dată un dosar, iar aplicația scrie acolo singură, în fiecare zi în care o deschizi. Fișierele rămân și dacă dezinstalezi aplicația sau ștergi datele Chrome.</p>
+        <button class="btn btn-p" onclick="alegeDosar()">Alege dosarul</button><p class="muted">Fă unul nou, „Nivelo”, în Documente. Direct în Descărcări telefonul nu dă voie.</p>`
+      :'<p>Telefonul acesta nu lasă aplicația să scrie singură într-un dosar. Rămân copiile din aplicație și „Backup acum”.</p>'}
+    </div>
+    <div class="card copcard"><b>2 · Copii în aplicație</b><p>Una pe zi. Se păstrează ultimele 14 zile, apoi una pe săptămână, una pe lună și una pe an.</p>
+      ${l.length?l.slice(0,3).map(rand).join(''):'<p class="muted">Prima se face în câteva secunde după ce deschizi aplicația.</p>'}
+      ${l.length>3?`<details class="expl"><summary>${l.length===4?'Încă una':'Încă '+(l.length-3)}</summary>${l.slice(3).map(rand).join('')}</details>`:''}
+      ${l.length?'<button class="btn btn-g" onclick="wipeCopii()">Șterge copiile din aplicație</button>':''}</div>
+    <div class="card copcard"><b>3 · În afara telefonului</b><p>${esc(bkText())}. Dacă telefonul se pierde sau se strică, primele două se pierd cu el. De aceea aplicația îți amintește în continuare, o dată pe săptămână.</p>
+      <button class="btn btn-g" onclick="closeSheet(); backupNow()">Trimite o copie în Drive</button></div>`;
+}
+async function puneCopia(id){
+  const c=await citesteCopie(id); if(!c){ toast('Copia nu se poate citi'); return; }
+  shConfirm('Înlocuiește jurnalul de acum cu cel din '+candText(c.ts)+', cu '+nUnit(c.n,'intrări','o intrare')+' (acum ai '+S.events.length+'). Jurnalul de acum se pune deoparte, ca să poți reveni.', async()=>{
+    const pus=await idbSave(JSON.stringify(S), IDB_PREV);
+    S=c.data; SCRIERE_BLOCATA=false; LOAD_PROBLEM=null; separaInvalide(S); sortEv(); const ok=save(); go('today'); renderMore();
+    shAlert(nUnit(c.n,'intrări','o intrare')+(ok!==false?' sunt din nou în aplicație.':' sunt pe ecran, dar nu s-au putut salva.'), {ic:'✅', title:'Copie pusă la loc', ok:'E bine așa', ...(pus?{alt:{t:'Nu era cea potrivită, anulează', go:'undoRestore()'}}:{})});
+  }, {title:'Pui la loc această copie?', confirmLabel:'Pune la loc'});
+}
+function wipeCopii(){
+  shConfirm('Se șterg toate copiile din aplicație. Jurnalul și fișierele din dosar rămân. Mâine se face automat o copie nouă.', async()=>{
+    try{ await stergeCopii((await listaCopii()).map(x=>x.id)); }catch(e){} closeSheet2(); shCopii(); }, {title:'Ștergi copiile?', confirmLabel:'Șterge'});
+}
+
 /* Fereastra de conflict. Nu decidem noi: una dintre cele două versiuni ar putea conține
    note pe care doar omul le știe. Îi arătăm ce s-a întâmplat și îl lăsăm să aleagă. */
 function shConflict(){
@@ -2538,7 +2755,7 @@ const INFO_FOAIE={
   guide:{rand:'shGuide()', cul:'#E3A12F'}, faq:{rand:'shHelp()', cul:'#4F7FB0'}, about:{rand:'shAbout()', cul:'#4F7FB0'},
   promises:{rand:'shPromises()', cul:'#0E7C7B'}, privacy:{rand:'shPrivacy()', cul:'#8A6A3E'}, diag:{rand:'shDiag()', cul:'#6B7A85'},
   update:{rand:'shUpdate()', cul:'#3E9E6B'}, profile:{rand:'shSettings()', cul:'#D9822B'}, display:{rand:'shDisplay()', cul:'#7A62B8'},
-  tracking:{rand:'shTracking()', cul:'#3E9E6B'}, report:{rand:'shReport()', cul:'#2F7FA0'}, delday:{rand:'shDelDay()', cul:'#C2554A'},
+  tracking:{rand:'shTracking()', cul:'#3E9E6B'}, copii:{rand:'shCopii()', cul:'#2F7FA0'}, report:{rand:'shReport()', cul:'#2F7FA0'}, delday:{rand:'shDelDay()', cul:'#C2554A'},
   import:{rand:"impfile", cul:'#5B6FB8'}, backup:{rand:'backupNow()', cul:'#0E7C7B'},
   foods:{tab:'foods', cul:'#D2584B'},
   nou:{cul:'#0E7C7B', svg:'<svg viewBox="0 0 24 24"><path d="M12 2.6l2.2 6.2 6.2 2.2-6.2 2.2L12 19.4l-2.2-6.2L3.6 11l6.2-2.2z" fill="#fff"/><path d="M18.6 15.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" fill="#fff" opacity=".7"/></svg>'}
@@ -3970,6 +4187,74 @@ function noapteaHtml(){
       <span class="dpi" aria-hidden="true"></span><span class="nt">Noaptea</span><span class="nv">${scurt}</span><span class="nh">${n.ep.length?(n.ep.length===1?'o hipo':n.ep.length+' hipo')+(n.g.length>1?' · min '+n.min.gluc.v:''):(n.g.length>1?'min '+n.min.gluc.v+' · ':'')+'fără hipo'}<span class="nchev" aria-hidden="true"></span></span>
     </button>${det}`;
 }
+/* ================= BAZALA NENOTATĂ (v2.15) =================
+   Dimineața (05:00–12:00), dacă pentru seara trecută nu există nicio bazală, un singur rând în
+   cardul de sus întreabă ce s-a întâmplat. O seară goală poate însemna „am uitat s-o notez" sau „n-am
+   făcut-o", iar jurnalul nu le putea deosebi. Apare doar la cine o notează de obicei, seara: în cel
+   puțin 8 din cele 14 zile dinainte. Nu adună restanțe și nu spune ce e de făcut.
+
+   „Nefăcută" se ține ca notă cu text fix (`BAZ_NU`), nu ca tip nou: o înțelege orice versiune, trece
+   prin backup, CSV și Excel, se corectează și se șterge ca orice notă. */
+const BAZ_NU='Bazală nefăcută', BAZ_AMANAT='nivelo_baz_amanat';
+const eBazNu=e=>e.type==='note' && !!e.note && String(e.note.text).trim()===BAZ_NU;
+function bazalaLipsa(){
+  const h=new Date().getHours(); if(h<5 || h>=12) return null;
+  try{ if(+localStorage.getItem(BAZ_AMANAT)>Date.now()) return null; }catch(e){}
+  const seara=cuZileInUrma(1), k=dKey(seara), de=cuZileInUrma(15), zile=new Set(), min=[];
+  for(let i=S.events.length-1;i>=0;i--){
+    const e=S.events[i], t=e.ts-BAZ_ZI; if(t<de) break;
+    const baz=e.type==='ins' && e.ins.kind==='bazala'; if(!baz && !eBazNu(e)) continue;
+    const z=dKey(t); if(z===k) return null;
+    if(baz && z<k){ zile.add(z); const d=new Date(e.ts); min.push((d.getHours()*60+d.getMinutes()+1140)%1440); }   // minute de la 05:00
+  }
+  if(zile.size<8 || min.filter(m=>m>=780).length<min.length*0.7) return null;       // 780 = ora 18:00
+  return {seara, min:Math.round(median(min)/30)*30};
+}
+const bazOra=(seara, min)=>{ const d=new Date(seara); d.setHours(5, min, 0, 0); return d.getTime(); };
+function bazRandHtml(){
+  return bazalaLipsa() ? `<button type="button" class="noapterand bazrand" onclick="shBazala()"><span class="bzi" aria-hidden="true"></span><span class="nt2">Bazala de aseară <b>nu e notată</b></span><span class="nh bzr">Răspunde<span class="nchev" aria-hidden="true"></span></span></button>` : '';
+}
+let BAZ=null;
+function shBazala(pas){
+  if(!pas){ BAZ=bazalaLipsa(); if(!BAZ){ renderToday(); return; } BAZ.m=BAZ.min; }
+  if(!BAZ) return;
+  const nume=S.settings.basal, cap=`${antetFoaie('ins','Bazala de aseară')}<p class="foaiectx">${esc(dNice(BAZ.seara))} · ${esc(nume)}</p>`;
+  if(!pas){
+    openSheet(`${cap}<button class="btn btn-p" onclick="shBazala('da')">Am făcut-o, am uitat s-o notez</button>
+      <button class="btn btn-g" onclick="shBazala('nu')">N-am făcut-o</button>
+      <button class="btn btn-g" style="background:none" onclick="bazMaiTarziu()">Întreabă-mă mai târziu</button>`, {tip:'ins'});
+  }else if(pas==='nu'){
+    openSheet(`${cap}<p>Se notează <b>„${BAZ_NU}”</b> la seara respectivă, ca să se vadă în Istoric și în raport.</p>
+      <p class="muted" style="margin:8px 0 14px">Aplicația doar notează. Ce faci mai departe ține de ce ai stabilit cu medicul.</p>
+      <button class="btn btn-p" onclick="okBazala(false)">Notează</button><button class="btn btn-g" onclick="shBazala()">Înapoi</button>`, {tip:'ins'});
+  }else{
+    const u=(S.settings.lastU||{})[nume] || histLastDose(nume) || '';
+    openSheet(`${cap}<div class="frow"><label>Unități</label><div class="insrand"><button type="button" class="inspas" aria-label="Mai puțin cu 0,5 U" onclick="bazUnitati(-0.5)">−</button>
+        <div class="bigwrap"><input class="inp bignum num" id="bzu" type="text" inputmode="decimal" value="${u===''?'':fmtN(u)}"><span class="unit" aria-hidden="true">U</span></div>
+        <button type="button" class="inspas" aria-label="Mai mult cu 0,5 U" onclick="bazUnitati(0.5)">+</button></div>${u===''?'':`<p class="foaiectx" style="margin-top:6px">Completat cu ultima doză notată. Schimb-o dacă aseară a fost alta.</p>`}</div>
+      <div class="frow cand"><label>Cam la ce oră?</label><div class="chips" id="bzo">${[-30,0,30].map(x=>`<button class="chip ${x?'':'on'}" data-v="${BAZ.min+x}">${tHM(bazOra(BAZ.seara,BAZ.min+x))}</button>`).join('')}<button class="chip" data-v="alta">Altă oră</button></div></div>
+      <div class="frow" id="bzalt" style="display:none"><label>Ora</label><input class="inp" type="time" id="bzt" value="${tHM(bazOra(BAZ.seara,BAZ.min))}"></div>
+      <button class="btn btn-p" onclick="okBazala(true)">Salvează</button>`, {tip:'ins'});
+    chipify('bzo');
+    $('bzo').querySelectorAll('.chip').forEach(c=>{ const v=c.onclick; c.onclick=()=>{ v(); aratăRând('bzalt', c.dataset.v==='alta'); }; });
+  }
+}
+function bazUnitati(d){ const v=Math.max(0, Math.min(80, Math.round(((readNum('bzu')||0)+d)*2)/2)); $('bzu').value=v?fmtN(v):''; }
+function bazMaiTarziu(){ try{ localStorage.setItem(BAZ_AMANAT, String(Date.now()+2*3600e3)); }catch(e){} closeSheet(); renderToday(); }
+function okBazala(da){
+  const nid=uid(), nume=S.settings.basal; let min=BAZ.min, ev;
+  if(da){
+    const u=readNum('bzu'); if(u===null || u<=0 || u>80){ toast('Introdu unitățile de insulină (maximum 80)'); return; }
+    const o=chipVal('bzo');
+    if(o==='alta'){ const m=String($('bzt').value||'').match(/^(\d\d):(\d\d)$/); if(!m){ toast('Verifică ora'); return; } min=((+m[1])*60+(+m[2])+1140)%1440; } else min=+o;
+    ev={type:'ins', ins:{u, name:nume, kind:'bazala'}};
+  }else ev={type:'note', note:{text:BAZ_NU}};
+  const ts=bazOra(BAZ.seara, min); if(ts>Date.now()){ toast('Data și ora sunt în viitor'); return; }
+  S.events.push({id:nid, ts, ...ev}); sortEv();
+  if(da) S.settings.lastU=Object.assign(S.settings.lastU||{}, {[nume]:histLastDose(nume)});
+  const ok=save(); closeSheet(); renderToday(); BAZ=null;
+  if(ok!==false){ vibreaza(VIB_SALVARE); setUndo({op:'import', ids:[nid], label:da?'Bazală notată: '+fmtN(ev.ins.u)+' U':'Notat: bazală nefăcută', undone:'Am scos notarea'}); }
+}
 function renderToday(){
   const key=dKey(Date.now()), evs=evOfDay(key);
   // erou: ultima glicemie
@@ -4077,6 +4362,7 @@ function renderToday(){
   if(AZ_VECHI) aziAnimeaza(AZ_VECHI);
   renderSpark(evs);
   try{ $('noapte').innerHTML=noapteaHtml(); }catch(e){ $('noapte').innerHTML=''; }
+  try{ $('bazrand').innerHTML=bazRandHtml(); }catch(e){}
   renderTimeline($('timeline'), evs);
   renderBkLine(); renderQuickStart();
   $('whoami').textContent=S.settings.name?S.settings.name+' · '+dNice(Date.now()):dNice(Date.now());
@@ -5821,6 +6107,8 @@ function verifyBackup(text){
     if(!Array.isArray(d.foods)) return {ok:false, de:'lipsește biblioteca de alimente'};
     if(d.foods.length!==(S.foods||[]).length) return {ok:false, de:'numărul de alimente nu se potrivește'};
     if(!d.settings) return {ok:false, de:'lipsesc setările'};
+    // v2.15: nu doar numărul, ci fiecare intrare și fiecare aliment, literă cu literă
+    if(JSON.stringify(d.events)!==JSON.stringify(S.events) || JSON.stringify(d.foods)!==JSON.stringify(S.foods)) return {ok:false, de:'conținutul nu e identic'};
     return {ok:true, ev:d.events.length, al:d.foods.length};
   }catch(e){ return {ok:false, de:'fișierul nu se poate citi înapoi'}; }
 }
@@ -6051,7 +6339,7 @@ function importJSON(txt){
     // copia se face ÎNAINTE de orice modificare; altfel nu mai are ce salva
     const nVechi=S.events.length;
     const pastrat = nVechi>0 ? await idbSave(JSON.stringify(S), IDB_PREV) : false;
-    S=d; sortEv(); save(); go('today');
+    SCRIERE_BLOCATA=false; LOAD_PROBLEM=null; S=d; sortEv(); save(); go('today');
     if(pastrat){
       shAlert(nUnit(d.events.length,'intrări','o intrare')+' din backup sunt acum în aplicație.\n'
         +'Am pus deoparte și jurnalul dinainte, cu '+nUnit(nVechi,'intrări','o intrare')+'.',
@@ -6430,6 +6718,7 @@ function doReport(days, detailed){
   const rapTipD=tddOk?median(dkBoth.map(k=>rapidByDay[k])):null;
   const bazPct=tddOk?Math.round(median(dkBoth.map(k=>bazByDay[k]/(rapidByDay[k]+bazByDay[k])*100))):null;
   const zileBaz=dk.filter(k=>(bazByDay[k]||0)>0).length;
+  const nefac=new Set(S.events.filter(e=>eBazNu(e) && e.ts-BAZ_ZI>=cDe && e.ts-BAZ_ZI<todayStart).map(e=>dKey(e.ts-BAZ_ZI)).filter(k=>!bazByDay[k])).size;
   const zileIns=dk.filter(k=>(bazByDay[k]||0)>0 || (rapidByDay[k]||0)>0).length;   // zile cu insulină, nu orice zi cu date
   // semnalăm zilele cu mai multe doze de bazală: de obicei o greșeală de notare,
   // iar totalul zilei apare atunci dublat și strică extremele
@@ -6585,7 +6874,7 @@ function doReport(days, detailed){
       <b style="display:block; margin-bottom:4px">Cât de solide sunt cifrele</b>
       <div>Perioada acoperită: măsurători în <b>${nUnit(zileCuGl,'zile','o zi')}</b> din ${nUnit(days,'zile','o zi')} (${acoperire}%)${zileCuGl<zilePer?`, deci ${nUnit(zilePer-zileCuGl,'zile','o zi')} fără nicio glicemie notată`:''}.${aziGol?' Ziua de azi nu are încă nicio măsurătoare, deci perioada cuprinde ultimele '+nUnit(days,'zile','o zi')+' încheiate, până ieri inclusiv.':''}</div>
       <div>Frecvența: <b>${fmtN(vals.length/nd)}</b> măsurători pe zi cu date, adică ${fmtN(glPeZi)} raportat la întreaga perioadă.</div>
-      ${zileIns?`<div>Insulină: bazala apare notată în <b>${nUnit(zileBaz,'zile','o zi')}</b> din ${nUnit(zileIns,'zile','o zi')} cu insulină notată.</div>`:''}
+      ${zileIns?`<div>Insulină: bazala apare notată în <b>${nUnit(zileBaz,'zile','o zi')}</b> din ${nUnit(zileIns,'zile','o zi')} cu insulină notată.${nefac?` Marcată ca <b>nefăcută</b>: ${nUnit(nefac,'zile','o zi')}; în rest, zilele fără ea sunt nenotate, nu neapărat fără insulină.`:''}</div>`:''}
       <div style="margin-top:4px">${
         soliditate==='dese' ? 'Datele sunt dese și acoperă aproape toată perioada, deci procentele și medianele de mai jos sunt bine sprijinite.'
         : soliditate==='medii' ? 'Datele acoperă o bună parte din perioadă, dar nu tot. Procentele descriu fidel momentele în care s-a măsurat, care pot să nu fie repartizate uniform în zi.'
@@ -7018,7 +7307,7 @@ function shImportOffer(){
 const DIAG_GRUPE=[
   ['Aplicația', ['Versiune','Versiune în cache','Adresă','Instalată pe ecran','Configurare (scurtături, iconițe)','Service worker','Manifest','Iconițe','Ultima eroare']],
   ['Spațiul', ['Jurnalul (limita care contează)','Copia de siguranță și cache-ul','Intrări în jurnal']],
-  ['Telefonul', ['Dispozitiv','Conexiune securizată','Trimitere fișiere','Stocare persistentă']]];
+  ['Telefonul', ['Dispozitiv','Conexiune securizată','Trimitere fișiere','Stocare persistentă','Backup automat']]];
 const DIAG_SEMN={ok:'<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   rau:'<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v9" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="12" cy="19.2" r="2" fill="currentColor"/></svg>'};
 function diagValoare(k,v,ok,x){
@@ -7253,6 +7542,7 @@ async function shDiag(){
   }catch(e){ mf='eroare: '+e.name; }
   R.push(['Manifest', mf, mfOk]);
   R.push(['Iconițe', ic, icOk]);
+  R.push(['Backup automat', autoText(), DOSAR_STARE?false:null]);
   R.push(['Stocare persistentă', PERSIST_OK===true?'da':PERSIST_OK===false?'nu (browserul poate șterge datele)':'necunoscut', PERSIST_OK]);
 
   // versiunea din service worker: dacă nu coincide cu a aplicației, a rămas cod vechi în cache
@@ -7611,7 +7901,7 @@ function shHelp(){
       '<p>Dacă ai închis deja fereastra, copia nu se pierde. O găsești la <b>Mai mult → Confidențialitate → Datele mele pe acest telefon</b>, sub <b>„Jurnalul dinainte de ultima restaurare"</b>, cu butonul <b>Pune jurnalul acesta înapoi</b>.</p>'+
       '<p>Spre deosebire de anularea unei ștergeri, aceasta <b>nu expiră după 10 minute</b>. La o restaurare îți dai seama de obicei mult mai târziu, când cauți o zi și n-o găsești. Copia rămâne până o ștergi tu sau până la următoarea restaurare.</p>')}
     ${qa('Unde stau datele mele, exact?',
-      '<p>Doar pe acest telefon, în trei locuri: jurnalul principal, o copie de siguranță pe care aplicația o face automat, și, doar dacă a existat vreodată o avarie, datele puse deoparte atunci.</p>'+
+      '<p>Doar pe acest telefon: jurnalul principal, o copie de siguranță, copiile automate pe zile (și fișierele din dosarul ales de tine, dacă ai pornit <b>Mai mult → Backup automat</b>) și, doar dacă a existat vreodată o avarie, datele puse deoparte atunci.</p>'+
       '<p>Le poți vedea toate, cu dimensiunile lor, și le poți șterge: <b>Mai mult → Confidențialitate → Datele mele pe acest telefon</b>.</p>')}
 
     <div class="qagroup">Când nu merge ceva</div>
@@ -7643,7 +7933,7 @@ function shPrivacy(){
   openSheet(`${antetInfo('privacy', 'Confidențialitate')}
     <p>Toate datele tale (glicemii, mese, insulină, note) sunt stocate <b>exclusiv pe acest dispozitiv</b>, în memoria locală a aplicației.</p>
     <p style="margin-top:10px">Nivelo <b>nu trimite nicio informație</b> către niciun server, autor sau terț. Nu există conturi, nu există urmărire, nu există publicitate. Funcționează complet offline.</p>
-    <p style="margin-top:10px">Ca să nu-ți pierzi jurnalul dacă memoria principală se strică, aplicația ține pe același telefon și <b>o a doua copie</b> a datelor. Nu pleacă nicăieri, dar e bine să știi că există: o poți vedea și șterge din <b>Datele mele pe acest telefon</b>.</p>
+    <p style="margin-top:10px">Ca să nu-ți pierzi jurnalul dacă memoria principală se strică, aplicația ține pe același telefon și <b>o a doua copie</b> a datelor. Nu pleacă nicăieri, dar e bine să știi că există: o poți vedea și șterge din <b>Datele mele pe acest telefon</b>. Mai ține și copii pe zile, iar dacă alegi un dosar, scrie și acolo câte un fișier; le vezi în <b>Mai mult → Backup automat</b>.</p>
     <p style="margin-top:10px">Backupurile (fișierele .json/.csv) și rapoartele pentru medic sunt generate local și partajate <b>doar de tine</b>, unde alegi tu (ex. Google Drive). Ai control complet asupra lor.</p>
     <p style="margin-top:10px">Jurnalul stă în memoria Chrome de pe telefon. Dacă ștergi datele Chrome, informațiile se pierd, de aceea backupul periodic e recomandat.</p>
     <p style="margin-top:10px"><a href="privacy.html" onclick="event.preventDefault();shPolitica()" style="color:var(--petrol);font-weight:700">Citește politica de confidențialitate completă →</a></p>
@@ -7694,7 +7984,7 @@ function wipePrev(){
 }
 function wipeRescue(){
   shConfirm('Ștergi datele puse deoparte după avarie? Dacă nu ți-ai recuperat încă jurnalul din ele, nu mai pot fi aduse înapoi.',
-    ()=>{ try{ localStorage.removeItem(RESCUE_KEY); }catch(e){}
+    ()=>{ try{ localStorage.removeItem(RESCUE_KEY); }catch(e){} RAW_AVARIAT=null; idbDelete(IDB_AVARIAT);
           closeSheet2(); toast('Datele puse deoparte au fost șterse'); shLocalData(); },
     {title:'Ștergi datele de avarie?', confirmLabel:'Șterge'});
 }
@@ -7742,6 +8032,10 @@ function renderBkLine(){
   if(S.events.length<=3){ el.innerHTML=''; return; }   // jurnal aproape gol: nu deranjăm
   /* Bannerul de sus spune deja același lucru, mai apăsat și cu buton. Linia de jos rămâne
      pentru starea liniștită — „ești la zi" — care altfel n-ar fi scrisă nicăieri. */
+  if(DOSAR_STARE && dosarInfo()){
+    el.innerHTML=`<div class="bkline warn"><span class="dot" aria-hidden="true"><i></i></span><span class="txt"><b>Backupul automat s-a oprit</b><small>${DOSAR_STARE==='cere'?'Telefonul cere din nou permisiunea.':'Dosarul nu mai poate fi scris.'}</small></span><button onclick="${DOSAR_STARE==='cere'?'dosarAcum()':'shCopii()'}">${DOSAR_STARE==='cere'?'Permite':'Vezi'}</button></div>`;
+    return;
+  }
   if(banerBackup()){ el.innerHTML=''; return; }
   const a=bkAge();
   const cls = a.never||a.d>=14 ? 'bad' : a.d>=7 ? 'warn' : '';
@@ -7751,7 +8045,7 @@ function renderBkLine(){
             : 'Ești la zi. Recomandat săptămânal.';
   el.innerHTML=`<div class="bkline ${cls}"><span class="dot" aria-hidden="true"><i></i></span>
     <span class="txt"><b>${bkText()}</b><small>${sub}</small></span>
-    <button onclick="backupNow()">Fă backup</button></div>`;
+    ${cls==='' && poateDosar() && !dosarInfo() ? '<button onclick="shCopii()">Automat</button>' : '<button onclick="backupNow()">Fă backup</button>'}</div>`;
 }
 /* ================= „MAI MULT" CA PANOU DE STARE (v2.3) =================
    Sus, înaintea listelor, starea datelor dintr-o privire: backupul, mare, verde când e
@@ -7790,6 +8084,7 @@ function renderMore(){
   const el=$('afisSummary'); if(el) el.textContent=tema+' · '+marime;
   const tel=$('trkSummary'); if(tel) tel.textContent='ciclu menstrual: '+(cicluPornit()?'pornit':'oprit');
   try{ const p=$('panou'); if(p) p.innerHTML=panouStareHtml(); }catch(e){}
+  const ai=$('autoinfo'); if(ai) try{ ai.textContent=autoText(); }catch(e){}
   const a=bkAge(), bi=$('bkinfo');
   if(bi){
     bi.innerHTML = a.never
@@ -7847,12 +8142,24 @@ applyTheme(); applyFontScale();
 setTimeout(()=>document.documentElement.classList.add('gata'), 350);
 
 async function adunaJurnalul(){
-  if(!JURNAL_IN_IDB) return;
-  const m=await idbLoad(IDB_JURNAL);
-  if(m && m.data && Array.isArray(m.data.events)){ separaInvalide(m.data); S=m.data; return; }
-  /* Marcajul spune „e în IndexedDB", dar acolo nu e nimic citibil. E exact scenariul
-     de avarie, tratat ca atare: nu ștergem nimic, nu pornim ca la prima instalare. */
-  LOAD_PROBLEM='ilizibil';
+  if(RAW_AVARIAT && await idbSave(RAW_AVARIAT, IDB_AVARIAT)) SCRIERE_BLOCATA=false;   // originalul e în siguranță
+  if(JURNAL_IN_IDB){
+    let raw, stie=false;
+    for(let k=0;k<4 && !stie;k++){
+      try{ raw=await idbRaw(IDB_JURNAL); stie=true; }catch(e){ await new Promise(g=>setTimeout(g, 250*(k+1))); }
+    }
+    const d=raw ? interpreteaza(raw) : null;
+    if(d && Array.isArray(d.events)){ separaInvalide(d); S=d; }
+    else{
+      /* Marcajul spune „e în IndexedDB", dar de acolo nu se citește. Nu ștergem nimic și nu
+         pornim ca la prima instalare. Dacă depozitul nu răspunde, nici nu scriem peste el: până la
+         v2.14, prima salvare ar fi pus un jurnal gol peste cel bun. */
+      LOAD_PROBLEM='ilizibil';
+      if(!stie) SCRIERE_BLOCATA=true;
+      else if(raw){ RAW_AVARIAT=raw; SCRIERE_BLOCATA=!await idbSave(raw, IDB_AVARIAT); }
+    }
+  }
+  N_ULTIM=S.events.length;
 }
 
 
@@ -7894,7 +8201,7 @@ let VERSIUNE_GATA=false, IN_ALTA_PARTE=false, T_TACUT=null;
 function iesiPutin(){ IN_ALTA_PARTE=true; }
 async function actualizareTacuta(){
   try{
-    const liber=()=>document.hidden && VERSIUNE_GATA && !IN_ALTA_PARTE && !anySheet() && !(S.settings && !S.settings.accepted);
+    const liber=()=>document.hidden && VERSIUNE_GATA && !IN_ALTA_PARTE && !AUTO_LUCREAZA && !IDB_LUCREAZA && !anySheet() && !(S.settings && !S.settings.accepted);
     if(!liber()) return;
     const intreaga=await caches.match('./index.html');
     if(intreaga && liber()) location.reload();
@@ -7936,6 +8243,12 @@ function applyUpdate(){
    cu care omul a folosit ultima dată aplicația. La prima instalare nu se arată
    nimic: cine tocmai a intrat n-are ce compara. */
 const NOUTATI=[
+  {v:'v2.15', ce:[
+    'Backup automat: aplicația face singură o copie pe zi. Din Mai mult, Backup automat, alegi o dată un dosar de pe telefon și scrie și acolo, în afara Chrome.',
+    'Orice copie se poate pune la loc dintr-o atingere, cu anulare.',
+    'Dimineața, dacă bazala de aseară nu e notată, un rând pe Azi te întreabă dacă ai uitat s-o notezi sau n-ai făcut-o.',
+    'Jurnalul e pregătit pentru zeci de ani: verificat cu 176.000 de intrări.'
+  ]},
   {v:'v2.14.1', ce:[
     'ICR leagă acum și dozele făcute la până la 45 de minute de masă (înainte 25), deci se sprijină pe mai multe mese.',
     'O bazală făcută după miezul nopții se socotește la seara dinainte: nu mai apare ca doză dublă într-o zi și lipsă în cealaltă.'
@@ -8527,6 +8840,8 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 }
 PORNIT = true;   // de aici încolo, o eroare nu mai ia ecranul în primire
 momentBara(); setInterval(momentBara, 60000);
+backupAutoCurand(6000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) backupAutoCurand(5000); });
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) momentBara(); });
 setTimeout(()=>{ try{ verificaLinkPrimit(); }catch(e){} }, 300);
 requestAnimationFrame(()=>{ try{ if(window.introPleaca) window.introPleaca(); }catch(e){} });
