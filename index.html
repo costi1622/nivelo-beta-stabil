@@ -1266,6 +1266,12 @@ html[data-theme="dark"] .bkline button, html[data-theme="dark"] .ghidtrei .nr, h
 /* filtrele din Istoric încap pe un rând la textul obișnuit; când nu, marginea se stinge, ca să se vadă că mai urmează */
 .hfilt{gap:6px} .hfilt .chip{padding-left:12px; padding-right:12px}
 @media (max-width:400px){ .hfilt .chip{padding-left:10px; padding-right:10px} .hfilt{gap:5px} }
+
+/* ===== v2.15.2 ===== */
+.ciorna{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:-4px 0 12px; font-size:calc(14px*var(--fs)); color:var(--ink-soft)}
+.ciorna .chip{flex:none}
+.sigur{margin:4px 0 12px; padding:12px 14px; border-radius:14px; background:color-mix(in srgb, var(--high) 14%, var(--card)); color:var(--ink); text-align:left}
+.sigur b{display:block; font-size:calc(16px*var(--fs))} .sigur span{display:block; margin-top:4px; font-size:calc(14px*var(--fs)); line-height:1.4}
 </style>
 </head>
 <body>
@@ -1431,8 +1437,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <button class="mrow" onclick="shUpdate()"><span class="ico" aria-hidden="true" style="--mc:#3E9E6B"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.4 12a7.4 7.4 0 0 1-12.8 5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" opacity=".7"/><path d="M4.6 12a7.4 7.4 0 0 1 12.8-5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M18.6 3.4v4.4h-4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.4 20.6v-4.4h4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg></span><span>Adu versiunea nouă<small>Dacă tocmai a apărut o actualizare și încă nu a ajuns la tine</small></span></button>
       <button class="mrow" onclick="shDiag()"><span class="ico" aria-hidden="true" style="--mc:#6B7A85"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.6 4.8a5 5 0 0 1-6.6 6.4l-6.6 6.6a2 2 0 1 1-2.8-2.8l6.6-6.6a5 5 0 0 1 6.4-6.6l-3 3 .6 2.4 2.4.6z" fill="#fff"/><circle cx="5" cy="19" r=".9" fill="currentColor"/></svg></span><span>Diagnostic tehnic<small>Starea instalării, util dacă ceva nu merge</small></span></button>
     </div>
-    <p class="muted" style="padding:0 6px">Nivelo v2.15.1 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
-      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.15.1%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
+    <p class="muted" style="padding:0 6px">Nivelo v2.15.2 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
+      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.15.2%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
   </section>
 </main>
 
@@ -1521,7 +1527,7 @@ var PORNIT = false, ULTIMA_EROARE = null;
 })();
 
 /* ================= STOCARE ================= */
-const APP_VER='v2.15.1';
+const APP_VER='v2.15.2';
 /* Android citește manifestul — numele, iconița, scurtăturile — o singură dată, la
    instalare, și îl păstrează așa până la reinstalare. Codul se actualizează singur,
    configurarea nu. De aceea ținem minte când s-a schimbat ultima dată configurarea:
@@ -1751,7 +1757,25 @@ function load(){
    se întoarce în jurnal acum, când tipul e cunoscut. Fără drumul de întoarcere, ar fi
    rămas ascunsă pentru totdeauna, deși datele sunt întregi. Folosită și la citirea din
    IndexedDB, ca cele două drumuri de pornire să aplice aceeași regulă. */
+/* Un backup vechi, modificat de mână sau trunchiat poate să nu aibă toate setările; fără ele,
+   Insulină, Setări și Mai mult nu se mai deschideau. Se completează ce lipsește, nu se aruncă
+   nimic: insulinele se iau din jurnal, un aliment fără nume primește unul. */
+function completeaza(d){
+  const s=d.settings=(d.settings && typeof d.settings==='object') ? d.settings : {}, F=freshState().settings;
+  for(const k of ['low','high','lastBackup']) if(typeof s[k]!=='number' || !isFinite(s[k])) s[k]=F[k];
+  if(typeof s.name!=='string') s.name='';
+  if(!Array.isArray(s.insulins) || s.insulins.length<2 || !s.insulins.every(x=>typeof x==='string' && x)){
+    const des=b=>{ const n={}; d.events.forEach(e=>{ if(evValid(e) && e.type==='ins' && e.ins.name && (e.ins.kind==='bazala')===b) n[e.ins.name]=(n[e.ins.name]||0)+1; }); return Object.keys(n).sort((x,y)=>n[y]-n[x])[0]; };
+    s.insulins=[des(false)||F.insulins[0], des(true)||F.insulins[1]];
+  }
+  if(typeof s.basal!=='string' || !s.basal) s.basal=s.insulins[1];
+  if(!Array.isArray(d.foods)) d.foods=seedFoods();
+  d.foods=d.foods.filter(f=>f && typeof f==='object');
+  d.foods.forEach(f=>{ if(!f.id) f.id=uid(); if(typeof f.name!=='string' || !f.name.trim()) f.name='Aliment fără nume';
+    if(f.mode!=='portie') f.mode='per100'; if(typeof f.val!=='number' || !isFinite(f.val)) f.val=0; if(typeof f.uses!=='number') f.uses=0; });
+}
 function separaInvalide(d){
+  completeaza(d);
   if(!Array.isArray(d.evInvalid)) d.evInvalid=[];
   const bune=d.events.filter(evValid);
   const rele=d.events.filter(e=>!evValid(e));
@@ -2686,7 +2710,7 @@ window.addEventListener('popstate', ()=>{
   if(anySheet()){ try{ history.pushState({nv:1},''); }catch(e){ HIST_ON=false; } }
   else HIST_ON=false;
 });
-function closeSheetUI(){ const sh=$('sheet'); stringeFoaia(sh); sh.classList.remove('on'); $('veil').classList.remove('on'); syncLock(); }
+function closeSheetUI(){ if(M && !M._edit && $('mitems') && $('sheet').classList.contains('on') && ciornaCiteste()) toast('Masa începută te așteaptă la „Masă”'); const sh=$('sheet'); stringeFoaia(sh); sh.classList.remove('on'); $('veil').classList.remove('on'); syncLock(); }
 function closeSheet2UI(){ $('sheet2').classList.remove('on'); $('veil2').classList.remove('on'); syncLock(); }
 /* Fereastra e derulabilă, iar browserul ține minte cât ai derulat în ea. Dacă deschizi
    una lungă, cobori până la jumătate și o închizi, următoarea fereastră se deschidea
@@ -2957,7 +2981,10 @@ function legaTragerea(sh, inchide){
   };
   sh.addEventListener('touchend', tGata); sh.addEventListener('touchcancel', tGata);
 }
-function openSheet(html, opt){ const sh=$('sheet'); oprestestringerea(sh); sh._din=null; sh.innerHTML=html; pregatesteFoaia(sh, opt); sh.scrollTop=0; $('veil').classList.add('on'); syncLock(); syncHist(); legaEtichete(sh); preiaFocus(sh);
+/* O fereastră se salvează o singură dată: două atingeri în aceeași clipă notau valoarea de două ori. */
+let DEJA=false;
+const dejaSalvat=()=>{ if(DEJA) return true; DEJA=true; return false; };
+function openSheet(html, opt){ DEJA=false; const sh=$('sheet'); oprestestringerea(sh); sh._din=null; sh.innerHTML=html; pregatesteFoaia(sh, opt); sh.scrollTop=0; $('veil').classList.add('on'); syncLock(); syncHist(); legaEtichete(sh); preiaFocus(sh);
   if(!nasteFoaia(sh)) requestAnimationFrame(()=>{ sh.classList.add('on'); sh.scrollTop=0; }); }
 function closeSheet(){ closeSheetUI(); syncHist(); redaFocus($('sheet')); }
 /* v2.13: câmpul primește focusul (și telefonul ridică tastatura) abia după ce fereastra a
@@ -3138,9 +3165,10 @@ function alegeCand(id, k){
   const m=(CAND.find(c=>c[0]===k)||[])[2]||0;
   candScrie(id, Date.now()-m*60000);
   if(alt) alt.style.display='none';
+  if(id==='m') ciornaTine();
 }
 function candManual(id){ const t=readTimeCampuri(id); const x=$(id+'candora'); if(t && x) x.textContent=candText(t);
-  const rand=$(id+'cand'); if(rand) rand.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.k==='alta')); }
+  const rand=$(id+'cand'); if(rand) rand.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.k==='alta')); if(id==='m') ciornaTine(); }
 /* Citirea unui număr zecimal dintr-un câmp.
 
    De ce nu mai folosim type="number": într-un câmp numeric, browserul aruncă tăcut
@@ -3263,7 +3291,7 @@ function stilouHtml(){
     <rect x="290" y="18.5" width="9" height="3" rx="1.5" fill="#8FA8C4"/></svg>
     <span class="stmax num" id="stmax"></span></div>`;
 }
-function insActualizeaza(){
+function insActualizeaza(){ sigurSterge();
   const sh=$('sheet'); if(!sh || !$('uv')) return;
   limiteazaCamp($('uv'));
   const u=readNum('uv'), kind=chipVal('ikind')||'bolus';
@@ -3280,9 +3308,10 @@ function insActualizeaza(){
   const m=$('stmax'); if(m) m.textContent='0–'+max+' U';
   const c=$('insctx'); if(c) c.innerHTML=ultimaInsulinaText(kind);
 }
+const INS_MAX=300;   // plasă pentru tastări absurde; dozele neobișnuite se întreabă, nu se refuză
 function insPas(semn){
   const v=readNum('uv')||0;
-  const n=Math.max(0, Math.min(80, Math.round((v+semn*INS_PAS)/INS_PAS)*INS_PAS));
+  const n=Math.max(0, Math.min(INS_MAX, Math.round((v+semn*INS_PAS)/INS_PAS)*INS_PAS));
   $('uv').value= n ? fmtN(n) : '';
   insActualizeaza();
 }
@@ -3346,6 +3375,7 @@ function okGluc(id){
   const v=readNum('gv'), ts=readTime('g');
   if(!v||v<20||v>900){ toast('Glicemia trebuie să fie între 20 și 900 mg/dl'); return; }
   if(!ts){ toast(mesajOra()); return; }
+  if(dejaSalvat()) return;
   let nid=id;
   if(id){ const e=S.events.find(x=>x.id===id); e.ts=ts; e.gluc={v,src:chipVal('gsrc')}; }
   else { nid=uid(); S.events.push({id:nid, ts, type:'gluc', gluc:{v, src:chipVal('gsrc')}}); }
@@ -3377,7 +3407,7 @@ function shIns(ev){
     <button class="btn btn-p" onclick="okIns('${ev?ev.id:''}')">Salvează</button>
     ${ev?'<button class="btn btn-d" onclick="delEv(\''+ev.id+'\')">Șterge intrarea</button>':''}`, {tip:'ins'});
   chipify('iname'); chipify('ikind');
-  const setChip=(gid,v)=>{ const c=$(''+gid).querySelector(`.chip[data-v="${v}"]`);
+  const setChip=(gid,v)=>{ const c=[...$(''+gid).querySelectorAll('.chip')].find(x=>x.dataset.v===v);
     if(c){ $(''+gid).querySelectorAll('.chip').forEach(x=>x.classList.remove('on')); c.classList.add('on'); } };
   // Tresiba <-> Bazală, în ambele sensuri; dozele uzuale se pre-completează la intrări noi
   $('iname').querySelectorAll('.chip').forEach(c=>{ const base=c.onclick; c.onclick=()=>{ base();
@@ -3394,11 +3424,58 @@ function shIns(ev){
   insActualizeaza();
   if(!ev) focusDupaDeschidere('uv');
 }
+/* ================= VALORI NEOBIȘNUITE (v2.15.2) =================
+   Prinde o tastare greșită (55 în loc de 5,5), nu judecă doza. REGULI:
+   – fără praguri fixe: se compară DOAR cu ce s-a notat pe telefonul acesta în ultimele 90 de zile,
+     separat pe fiecare insulină și separat bazala de rapidă. Cine face 25 U la masă nu e întrebat la 25;
+   – sub 20 de doze notate nu există „obișnuit": se întreabă doar peste 80 U, unde până la v2.15.1
+     aplicația refuza doza, la oricine. Acum nu mai refuză decât peste 300 U;
+   – reperul e a treia cea mai mare doză, ca una-două tastări greșite rămase în jurnal să nu-l strice,
+     iar dozele crescute cu adevărat să devină repede obișnuite;
+   – glicemia nu se întreabă niciodată: valorile extreme sunt reale și nu e momentul pentru întrebări. */
+function dozaNeobisnuita(u, nume, kind, fara){
+  const de=cuZileInUrma(90), baz=kind==='bazala', L=[];
+  for(let i=S.events.length-1;i>=0;i--){ const e=S.events[i]; if(e.ts<de) break;
+    if(e.type==='ins' && e.id!==fara && e.ins.name===nume && (e.ins.kind==='bazala')===baz) L.push(e.ins.u); }
+  if(L.length<20) return u>80 ? 'E o doză mare, iar jurnalul nu are încă destule doze cu care s-o compare.' : null;
+  L.sort((a,b)=>a-b);
+  const sus=L[L.length-3], jos=L[2];
+  if(u>sus*1.5 && u>=sus+2) return 'În ultimele 90 de zile, aproape toate dozele tale de '+nume+' au fost de cel mult '+fmtN(sus)+' U.';
+  if(baz && u<jos/2) return 'În ultimele 90 de zile, aproape toate dozele tale de '+nume+' au fost de cel puțin '+fmtN(jos)+' U.';
+  return null;
+}
+function grameNeobisnuite(gr){
+  const de=cuZileInUrma(90), L=[];
+  for(let i=S.events.length-1;i>=0;i--){ const e=S.events[i]; if(e.ts<de) break;
+    if(e.type==='meal') (e.meal.items||[]).forEach(x=>{ if(x.grams>0) L.push(x.grams); }); }
+  if(L.length<30) return null;
+  L.sort((a,b)=>a-b); const sus=L[L.length-3];
+  return gr>sus*1.5 && gr>=sus+200 ? 'De obicei notezi cel mult '+fmtN(Math.round(sus))+' g dintr-un aliment.' : null;
+}
+/* Întrebarea stă în aceeași fereastră, deasupra butonului: încă o atingere confirmă. Cea de-a doua
+   contează abia după 0,7 s, ca o atingere dublă să nu treacă peste întrebare. */
+let SIGUR={k:'',t:0};
+function sigurSterge(){ const c=document.querySelector('.sigur'); if(!c) return; const b=c.nextElementSibling; if(b && b.dataset.t){ b.textContent=b.dataset.t; delete b.dataset.t; } c.remove(); }
+function sigur(foaie, cheie, scris, motiv){
+  const b=$(foaie).querySelector('.btn-p'), cutie=$(foaie).querySelector('.sigur');
+  if(cutie && SIGUR.k===cheie) return Date.now()-SIGUR.t>700;
+  sigurSterge(); SIGUR={k:cheie, t:Date.now()};
+  const c=document.createElement('div'); c.className='sigur'; c.setAttribute('role','alert');
+  c.innerHTML=`<b>Ai scris ${esc(scris)}. E corect?</b><span>${esc(motiv)} Întrebarea verifică doar tastarea, nu recomandă o doză.</span>`;
+  if(foaie==='sheet2') c.lastChild.textContent=motiv;
+  b.dataset.t=b.textContent; b.textContent='Da, e corect: '+scris; b.before(c);
+  c.scrollIntoView({block:'nearest'}); vibreaza(VIB_GRAFIC);
+  return false;
+}
 function okIns(id){
   const u=readNum('uv'), ts=readTime('i');
-  if(u===null||u<=0||u>80){ toast('Introdu unitățile de insulină (maximum 80)'); return; }
+  if(u===null||u<=0||u>INS_MAX){ toast('Introdu unitățile de insulină (maximum 300)'); return; }
   if(!ts){ toast(mesajOra()); return; }
   const rec={u, name:chipVal('iname'), kind:chipVal('ikind')};
+  const vechi=id && S.events.find(x=>x.id===id);
+  const ciudat=vechi && vechi.ins.u===u && vechi.ins.name===rec.name ? null : dozaNeobisnuita(u, rec.name, rec.kind, id);
+  if(ciudat && !sigur('sheet', [u,rec.name,rec.kind].join('|'), fmtN(u)+' U '+rec.name, ciudat)) return;
+  if(dejaSalvat()) return;
   let nid=id;
   if(id){ const e=S.events.find(x=>x.id===id); e.ts=ts; e.ins=rec; }
   else { nid=uid(); S.events.push({id:nid, ts, type:'ins', ins:rec}); }
@@ -3414,23 +3491,58 @@ function okIns(id){
 /* ================= MASĂ ================= */
 let M=null; // masă în lucru
 const MASA_NOI=new WeakSet();   // alimentele adăugate acum, nu cele care erau deja în masa modificată
-function shMeal(ev){
-  M = ev ? JSON.parse(JSON.stringify(ev.meal)) : {items:[], note:''};
+/* ================= MASA NETERMINATĂ (v2.15.2) =================
+   O fereastră se închide ușor din greșeală (atingere alături, tragere în jos, aplicația oprită de
+   telefon), iar alimentele adăugate până atunci se pierdeau fără întrebare. Masa nouă începută se
+   ține deoparte pe telefon până e salvată, cel mult 12 ore. La redeschidere e la locul ei, cu
+   „Începe alta" alături. Modificarea unei mese vechi nu se ține: masa salvată e oricum întreagă. */
+const CIORNA_KEY='nivelo_masa_inceputa';
+function ciornaSterge(){ try{ localStorage.removeItem(CIORNA_KEY); }catch(e){} }
+function ciornaCiteste(){
+  try{ const c=JSON.parse(localStorage.getItem(CIORNA_KEY)); if(!c) return null;
+       const v=Date.now()-c.at;
+       if(!(v>=-60000 && v<12*3600e3) || !Array.isArray(c.items) || !(c.items.length || c.note)
+          || !c.items.every(i=>i && typeof i.name==='string' && typeof i.hc==='number')){ ciornaSterge(); return null; }
+       return c; }catch(e){ return null; }
+}
+function ciornaTine(){
+  if(!M || M._edit || !$('mnote') || !$('mitems')) return;
+  const note=$('mnote').value;
+  if(!M.items.length && !note.trim()){ ciornaSterge(); return; }
+  try{ localStorage.setItem(CIORNA_KEY, JSON.stringify({items:M.items, note, cand:candStare('m'), at:Date.now()})); }catch(e){}
+}
+/* ce e ales la „Când", ca să se poată pune la loc după redesenarea ferestrei */
+function candStare(id){ const c=document.querySelector('#'+id+'cand .chip.on'); return {k:c?c.dataset.k:'alta', ts:readTimeCampuri(id)}; }
+function candPune(id, st){
+  if(!st || !$(id+'cand')) return;
+  if(st.k!=='alta'){ alegeCand(id, st.k); return; }
+  if(st.ts) candScrie(id, st.ts);
+  $(id+'cand').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.k==='alta'));
+  if($(id+'alt')) $(id+'alt').style.display='flex';
+}
+function shMeal(ev, faraCiorna){
+  const ciorna = ev || faraCiorna ? null : ciornaCiteste();
+  M = ev ? JSON.parse(JSON.stringify(ev.meal)) : {items:ciorna?ciorna.items:[], note:ciorna?ciorna.note:''};
   M._edit = ev?ev.id:'';
   FARF_PREV=null; FARF_TOT=0;   // o masă nouă pornește farfuria de la gol
   M._ts = ev?ev.ts:Date.now();
   openSheet(`${antetFoaie('meal', ev?'Modifică masa':'Masă')}
+    ${ciorna?`<div class="ciorna"><span>Masă neterminată, de la <b>${tHM(ciorna.at)}</b></span><button type="button" class="chip" onclick="ciornaSterge();shMeal()">Începe alta</button></div>`:''}
     <div class="frow"><label>Adaugă aliment</label>
       <div class="fsearch"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.4" cy="10.4" r="6.6" stroke="currentColor" stroke-width="2.4"/><path d="M15.4 15.4l4.6 4.6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input class="inp" id="msrch" aria-label="Caută un aliment" placeholder="Scrie 2-3 litere… (ex: pâine)" oninput="mealHits()"></div>
       <div id="mhits"></div></div>
     <div class="frow"><label>Rapide</label><div class="chips" id="mfav"></div></div>
     <div id="mitems"></div>
     <div class="platerow"><div id="mplate" aria-hidden="true"></div><div id="mtotal"></div></div>
-    <div class="frow"><label>Notă (opțional)</label><input class="inp" id="mnote" value="${esc(M.note||'')}" placeholder="ex: mâncat în oraș"></div>
+    <div class="frow"><label>Notă (opțional)</label><input class="inp" id="mnote" value="${esc(M.note||'')}" placeholder="ex: mâncat în oraș" oninput="ciornaTine()"></div>
     ${timeRow('m', M._ts, !M._edit)}
     <button class="btn btn-p" onclick="okMeal()">Salvează masa</button>
     ${ev?'<button class="btn btn-d" onclick="delEv(\''+ev.id+'\')">Șterge intrarea</button>':''}`, {tip:'meal'});
-  drawFavChips(); drawMealItems();
+  drawFavChips();
+  /* „Acum" de la o masă lăsată de peste 5 minute înseamnă ora de atunci, nu cea a redeschiderii:
+     se arată scrisă, ca să se vadă și să se poată schimba. */
+  if(ciorna && ciorna.cand) candPune('m', ciorna.cand.k!=='alta' && Date.now()-ciorna.at>5*60000 ? {k:'alta', ts:ciorna.cand.ts} : ciorna.cand);
+  drawMealItems();
 }
 function foodLabel(f){ return f.mode==='per100' ? fmtHC(f.val)+' HC / 100g' : fmtHC(f.val)+' HC / porție'; }
 function drawFavChips(){
@@ -3450,7 +3562,7 @@ function mealHits(){
   h+=`<button class="foodhit" onclick="quickNewFood()"><span><i class="plusc" aria-hidden="true">+</i> Adaugă „${esc($('msrch').value.trim())}" ca aliment nou</span></button>`;
   $('mhits').innerHTML=h;
 }
-function quickNewFood(){ shFood(null, $('msrch').value.trim(), true); }
+function quickNewFood(){ M.note=$('mnote').value; M._cand=candStare('m'); shFood(null, $('msrch').value.trim(), true); }
 function pickFood(fid){
   const f=S.foods.find(x=>x.id===fid);
   if(f.mode==='portie'){ addItem(f.name, null, f.val, fid); }
@@ -3465,7 +3577,7 @@ function askGrams(f){
     <button class="btn btn-p" style="margin-top:14px" onclick="okGrams('${f.id}')">Adaugă la masă</button>
     <button class="btn btn-g" onclick="closeSheet2()">Anulează</button>`);
   const inp=$('gramin');
-  inp.oninput=()=>{ const gr=readNum('gramin');
+  inp.oninput=()=>{ sigurSterge(); const gr=readNum('gramin');
     $('grampv').textContent = gr>0 ? '= '+fmtHC(gr*f.val/100)+' HC' : ''; };
   inp.onkeydown=(e)=>{ if(e.key==='Enter') okGrams(f.id); };
   setTimeout(()=>inp.focus(),250);
@@ -3474,6 +3586,9 @@ function okGrams(fid){
   const f=S.foods.find(x=>x.id===fid);
   const gr=readNum('gramin');
   if(!gr||gr<=0){ toast('Introdu gramajul'); return; }
+  if(gr>10000){ toast('Verifică gramajul: cel mult 10.000 g'); return; }
+  const ciudat=grameNeobisnuite(gr);
+  if(ciudat && !sigur('sheet2', 'g'+gr, fmtN(gr)+' g', ciudat)) return;
   addItem(f.name, gr, gr*f.val/100, fid);
   closeSheet2();
 }
@@ -3536,13 +3651,16 @@ function drawMealItems(){
   $('mtotal').textContent='Total: '+fmtHC(tot)+' HC';
   $('mtotal').classList.toggle('zero', !(tot>0));
   try{ deseneazaFarfuria(M.items, tot); }catch(e){}
+  ciornaTine();
   M._nou=null;   // o redesenare ulterioară (ștergere, revenire) nu reaprinde același rând
 }
 function okMeal(){
+  if(!M) return;
   const ts=readTime('m');
   if(!ts){ toast(mesajOra()); return; }
   M.note=$('mnote').value.trim();
   if(!M.items.length && !M.note){ toast('Adaugă cel puțin un aliment sau o notă'); return; }
+  if(dejaSalvat()) return;
   M.hc=Math.round(M.items.reduce((a,i)=>a+(i.hc||0),0)*10)/10;
   M.items.forEach(i=>{ if(M._edit && !MASA_NOI.has(i)) return; const f=S.foods.find(x=>x.id===i.fid); if(f) f.uses++; });
   const rec={items:M.items, hc:M.hc, note:M.note};
@@ -3550,7 +3668,7 @@ function okMeal(){
   if(M._edit){ const e=S.events.find(x=>x.id===M._edit); e.ts=ts; e.meal=rec; }
   else { nid=uid(); S.events.push({id:nid, ts, type:'meal', meal:rec}); }
   marcheazaNou(nid);
-  sortEv(); const ok=save(); closeSheet(); AZI_ANIM=true; renderToday(); toast('Masă salvată', ok!==false);
+  sortEv(); const ok=save(); if(ok!==false) ciornaSterge(); M=null; closeSheet(); AZI_ANIM=true; renderToday(); toast('Masă salvată', ok!==false);
   if(ok!==false) vibreaza(VIB_SALVARE);
 }
 
@@ -3624,6 +3742,7 @@ function okNote(id){
     if(v===null||v<3||v>20){ toast('Introdu HbA1c în procente (de exemplu 7,1)'); return; }
     rec={type:'lab', lab:{v:Math.round(v*10)/10}}; }
   else{ const tx=$('ntext').value.trim(); if(!tx){ toast('Scrie ceva mai întâi'); return; } rec={type:tp, note:{text:tx}}; }
+  if(dejaSalvat()) return;
   if(id){ const e=S.events.find(x=>x.id===id); e.ts=ts; e.type=rec.type;
     delete e.note; delete e.kg; delete e.ciclu; delete e.lab;
     if(rec.type==='kg') e.kg=rec.kg;
@@ -4253,7 +4372,7 @@ function shBazala(pas){
   }else{
     const u=(S.settings.lastU||{})[nume] || histLastDose(nume) || '';
     openSheet(`${cap}<div class="frow"><label>Unități</label><div class="insrand"><button type="button" class="inspas" aria-label="Mai puțin cu 0,5 U" onclick="bazUnitati(-0.5)">−</button>
-        <div class="bigwrap"><input class="inp bignum num" id="bzu" type="text" inputmode="decimal" value="${u===''?'':fmtN(u)}"><span class="unit" aria-hidden="true">U</span></div>
+        <div class="bigwrap"><input class="inp bignum num" id="bzu" type="text" inputmode="decimal" oninput="sigurSterge()" value="${u===''?'':fmtN(u)}"><span class="unit" aria-hidden="true">U</span></div>
         <button type="button" class="inspas" aria-label="Mai mult cu 0,5 U" onclick="bazUnitati(0.5)">+</button></div>${u===''?'':`<p class="foaiectx" style="margin-top:6px">Completat cu ultima doză notată. Schimb-o dacă aseară a fost alta.</p>`}</div>
       <div class="frow cand"><label>Cam la ce oră?</label><div class="chips" id="bzo">${[-30,0,30].map(x=>`<button class="chip ${x?'':'on'}" data-v="${BAZ.min+x}">${tHM(bazOra(BAZ.seara,BAZ.min+x))}</button>`).join('')}<button class="chip" data-v="alta">Altă oră</button></div></div>
       <div class="frow" id="bzalt" style="display:none"><label>Ora</label><input class="inp" type="time" id="bzt" value="${tHM(bazOra(BAZ.seara,BAZ.min))}"></div>
@@ -4262,23 +4381,44 @@ function shBazala(pas){
     $('bzo').querySelectorAll('.chip').forEach(c=>{ const v=c.onclick; c.onclick=()=>{ v(); aratăRând('bzalt', c.dataset.v==='alta'); }; });
   }
 }
-function bazUnitati(d){ const v=Math.max(0, Math.min(80, Math.round(((readNum('bzu')||0)+d)*2)/2)); $('bzu').value=v?fmtN(v):''; }
+function bazUnitati(d){ const v=Math.max(0, Math.min(INS_MAX, Math.round(((readNum('bzu')||0)+d)*2)/2)); $('bzu').value=v?fmtN(v):''; sigurSterge(); }
 function bazMaiTarziu(){ try{ localStorage.setItem(BAZ_AMANAT, String(Date.now()+2*3600e3)); }catch(e){} closeSheet(); renderToday(); }
 function okBazala(da){
   const nid=uid(), nume=S.settings.basal; let min=BAZ.min, ev;
   if(da){
-    const u=readNum('bzu'); if(u===null || u<=0 || u>80){ toast('Introdu unitățile de insulină (maximum 80)'); return; }
+    const u=readNum('bzu'); if(u===null || u<=0 || u>INS_MAX){ toast('Introdu unitățile de insulină (maximum 300)'); return; }
+    const ciudat=dozaNeobisnuita(u, nume, 'bazala');
+    if(ciudat && !sigur('sheet', 'b'+u, fmtN(u)+' U '+nume, ciudat)) return;
     const o=chipVal('bzo');
     if(o==='alta'){ const m=String($('bzt').value||'').match(/^(\d\d):(\d\d)$/); if(!m){ toast('Verifică ora'); return; } min=((+m[1])*60+(+m[2])+1140)%1440; } else min=+o;
     ev={type:'ins', ins:{u, name:nume, kind:'bazala'}};
   }else ev={type:'note', note:{text:BAZ_NU}};
   const ts=bazOra(BAZ.seara, min); if(ts>Date.now()){ toast('Data și ora sunt în viitor'); return; }
+  if(dejaSalvat()) return;
   S.events.push({id:nid, ts, ...ev}); sortEv();
   if(da) S.settings.lastU=Object.assign(S.settings.lastU||{}, {[nume]:histLastDose(nume)});
   const ok=save(); closeSheet(); renderToday(); BAZ=null;
   if(ok!==false){ vibreaza(VIB_SALVARE); setUndo({op:'import', ids:[nid], label:da?'Bazală notată: '+fmtN(ev.ins.u)+' U':'Notat: bazală nefăcută', undone:'Am scos notarea'}); }
 }
+/* Azi se redesenează când s-a schimbat ziua sau ora (v2.15.2). Aplicația rămâne des deschisă în
+   fundal peste noapte; până acum, dimineața arăta tot ziua de ieri drept „azi", iar rândul cu
+   bazala nenotată nu mai apuca să apară. Ora contează pentru rândurile care au un interval
+   (noaptea trecută, bazala). */
+var AZI_DESENAT='';
+const cheiaOrei=()=>dKey(Date.now())+' '+new Date().getHours();
+function ziNoua(){
+  try{
+    if(document.hidden || !AZI_DESENAT || AZI_DESENAT===cheiaOrei()) return;
+    const alta=AZI_DESENAT.slice(0,10)!==dKey(Date.now());
+    renderToday();
+    if(!alta) return;
+    if($('v-hist').classList.contains('on')) renderHist();
+    if($('v-stats').classList.contains('on')) renderStats();
+    bannerCheck(); renderBkLine();
+  }catch(e){}
+}
 function renderToday(){
+  AZI_DESENAT=cheiaOrei();
   const key=dKey(Date.now()), evs=evOfDay(key);
   // erou: ultima glicemie
   const maine=cuZileInUrma(-1);
@@ -4813,9 +4953,10 @@ function okFood(id, fromMeal){
 }
 function shMealResume(f){
   // ne întoarcem la masa în lucru și adăugăm direct alimentul nou
-  const items=M.items, note=M.note, edit=M._edit, ts=M._ts;
-  shMeal(edit?S.events.find(x=>x.id===edit):null);
-  M.items=items; M.note=note; drawMealItems();
+  const items=M.items, note=M.note, edit=M._edit, cand=M._cand;
+  shMeal(edit?S.events.find(x=>x.id===edit):null, true);
+  M.items=items; M.note=note; $('mnote').value=note||''; candPune('m', cand);   // v2.15.2: ora și nota se pierdeau aici
+  drawMealItems();
   pickFood(f.id);
 }
 function delFood(id){
@@ -6185,7 +6326,7 @@ function backupNotFound(){
 }
 const TYPE_RO={gluc:'Glicemie', meal:'Masă', ins:'Insulină', kg:'Greutate', note:'Notă', act:'Activitate', ciclu:'Ciclu', lab:'HbA1c'};
 function exportCSV(){
-  const {H, rows}=evRows();
+  const {H, rows}=evRows(true);
   const foodRows=S.foods.map(f=>({Data:'',Ora:'',Tip:'Aliment',Glicemie:'',Sursa:f.fav?'favorit':'',Insulina:'',Unitati:'',
     Scop:f.mode,Alimente:f.name,HC:f.val,Greutate:'',Nota:''}));
   rows.unshift(...foodRows);
@@ -6281,13 +6422,16 @@ ${ov}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlfor
   sheets.forEach((s,i)=>files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml', data:xenc(sheetXML(s.H, s.rows))}));
   return zipStore(files);
 }
-function evRows(){
+/* În CSV, „+" și „=" din numele unui aliment se scriu „\\+" și „\\=", altfel importul le lua drept
+   despărțitori și tăia numele în două. */
+const csvNume=n=>n.replace(/[\\+=]/g,'\\$&'), csvInapoi=n=>n.replace(/\\([\\+=])/g,'$1');
+function evRows(csv){
   const H=['Data','Ora','Tip','Glicemie','Sursa','Insulina','Unitati','Scop','Alimente','HC','Greutate','Nota'];
   const rows=[...S.events].map(e=>{
     const r={Data:dKey(e.ts), Ora:tHM(e.ts), Tip:TYPE_RO[e.type]||e.type, Glicemie:'',Sursa:'',Insulina:'',Unitati:'',Scop:'',Alimente:'',HC:'',Greutate:'',Nota:''};
     if(e.type==='gluc'){ r.Glicemie=e.gluc.v; r.Sursa=e.gluc.src; }
     if(e.type==='ins'){ r.Insulina=e.ins.name; r.Unitati=e.ins.u; r.Scop=e.ins.kind; }
-    if(e.type==='meal'){ r.Alimente=e.meal.items.map(i=>i.name+(i.grams?' ['+i.grams+'g]':'')+' = '+i.hc+'HC').join(' + '); r.HC=e.meal.hc||''; r.Nota=e.meal.note||''; }
+    if(e.type==='meal'){ r.Alimente=e.meal.items.map(i=>(csv?csvNume(i.name):i.name)+(i.grams?' ['+i.grams+'g]':'')+' = '+i.hc+'HC').join(' + '); r.HC=e.meal.hc||''; r.Nota=e.meal.note||''; }
     if(e.type==='kg'){ r.Greutate=e.kg.v; }
     if(e.type==='note'||e.type==='act'){ r.Nota=e.note?e.note.text:''; }
     // faza ciclului merge în coloana Nota, ca să nu schimbăm formatul CSV
@@ -6369,7 +6513,7 @@ function importJSON(txt){
     return;
   }
   shConfirm('Înlocuiește COMPLET datele de pe acest telefon. Păstrez o copie a jurnalului actual, ca să poți reveni dacă ai pus alt fișier decât voiai.', async ()=>{
-    if(!Array.isArray(d.foods)) d.foods=seedFoods();
+    completeaza(d); ciornaSterge();
     // copia se face ÎNAINTE de orice modificare; altfel nu mai are ce salva
     const nVechi=S.events.length;
     const pastrat = nVechi>0 ? await idbSave(JSON.stringify(S), IDB_PREV) : false;
@@ -6465,11 +6609,11 @@ function importCSV(txt){
        setări românești: „6,5" se citea ca 6 — exact bug-ul reparat în v1.83 la tastare,
        rămas pe calea de import. */
     if(tp==='gluc'){ const v=zec(c[ix('Glicemie')]); if(!v||v<20||v>900) return; e.gluc={v, src:c[ix('Sursa')]||'deget'}; }
-    if(tp==='ins'){ const u=zec(c[ix('Unitati')]); if(!u||u<=0||u>100) return; e.ins={name:c[ix('Insulina')]||'Fiasp', u, kind:c[ix('Scop')]||'bolus'}; }
+    if(tp==='ins'){ const u=zec(c[ix('Unitati')]); if(!u||u<=0||u>INS_MAX) return; e.ins={name:c[ix('Insulina')]||'Fiasp', u, kind:c[ix('Scop')]||'bolus'}; }
     if(tp==='meal'){
       const items=(c[ix('Alimente')]||'').split(' + ').filter(Boolean).map(x=>{
         const m=x.match(/^(.*?)(?:\s*\[(\d+(?:[.,]\d+)?)g\])?\s*=\s*([\d.,]+)HC$/);
-        return m? {name:m[1].trim(), grams:m[2]?zec(m[2]):null, hc:zec(m[3])||0} : {name:x.trim(), grams:null, hc:0};
+        return m? {name:csvInapoi(m[1].trim()), grams:m[2]?zec(m[2]):null, hc:zec(m[3])||0} : {name:csvInapoi(x.trim()), grams:null, hc:0};
       });
       e.meal={items, hc:zec(c[ix('HC')])||items.reduce((a,i)=>a+i.hc,0), note:c[ix('Nota')]||''};
     }
@@ -7874,7 +8018,7 @@ function shHelp(){
     ${qa('Ce înseamnă punctele de pe pastila de carbohidrați de la Alimente?',
       '<p>Sunt o mână de ajutor pentru ochi, după cifra scrisă pe pastilă: <b>un punct</b> până la 10 HC, <b>două</b> până la 30, <b>trei</b> peste 30. Cifra e cea de pe pastilă, deci la 100 g sau pe porție, cum scrie dedesubt. Nu e o judecată: nicio treaptă nu e „bună" sau „rea", arată doar cât de mult e.</p>')}
     ${qa('Ce valori pot scrie la glicemie și la insulină?',
-      '<p>În câmp nu se poate scrie mai mult de <b>1000</b>: o cifră în plus pur și simplu nu apare. La salvare, glicemia trebuie să fie între <b>20 și 900 mg/dl</b>, iar insulina peste 0 și cel mult <b>80 U</b>. Valorile din afara acestor limite sunt aproape sigur o greșeală de tastare.</p>')}
+      '<p>În câmp nu se poate scrie mai mult de <b>1000</b>: o cifră în plus pur și simplu nu apare. La salvare, glicemia trebuie să fie între <b>20 și 900 mg/dl</b>, iar insulina peste 0 și cel mult <b>300 U</b>. Dacă doza e mult diferită de ce notezi tu de obicei, aplicația te întreabă o dată dacă e corectă; compară doar cu jurnalul de pe telefonul tău. Valorile din afara acestor limite sunt aproape sigur o greșeală de tastare.</p>')}
     ${qa('Cum trec repede de la o zi la alta în Istoric?',
       '<p>Trage cu degetul spre dreapta pe antetul unei zile (rândul cu data): sus ajunge ziua de dinainte. Spre stânga: ziua de după. Același lucru fac butoanele <b>‹</b> și <b>›</b> de lângă <b>Sari la</b>. Se sare doar între zilele care au ceva notat, iar dacă ai ales un filtru (de exemplu <b>Glicemie</b>), doar între zilele cu glicemii.</p>'+
       '<p>Pe carduri, glisarea rămâne cea de dinainte: spre stânga pentru Șterge, spre dreapta pentru Modifică.</p>')}
@@ -8277,6 +8421,11 @@ function applyUpdate(){
    cu care omul a folosit ultima dată aplicația. La prima instalare nu se arată
    nimic: cine tocmai a intrat n-are ce compara. */
 const NOUTATI=[
+  {v:'v2.15.2', ce:[
+    'Dimineața, Azi arată ziua de azi și când aplicația a rămas deschisă peste noapte.',
+    'O masă începută nu se mai pierde dacă închizi fereastra din greșeală. Un aliment nou creat din masă nu mai schimbă ora și nota.',
+    'Dacă scrii o doză mult diferită de ce notezi tu de obicei, aplicația te întreabă o dată dacă e corect. Compară doar cu jurnalul de pe telefonul tău.'
+  ]},
   {v:'v2.15.1', ce:[
     'Se citește mai ușor: carbohidrații din Alimente, butoanele pe tema întunecată și scrisul mic de pe Azi și de pe grafice.',
     'Căutarea din Istoric așteaptă o clipă până termini de scris, deci nu mai îngreunează tastatul.'
@@ -8877,10 +9026,11 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(aveaControler){ VERSIUNE_GATA=true; showUpdateBar(); } });
 }
 PORNIT = true;   // de aici încolo, o eroare nu mai ia ecranul în primire
-momentBara(); setInterval(momentBara, 60000);
+momentBara(); setInterval(()=>{ momentBara(); ziNoua(); }, 60000);
+window.addEventListener('pageshow', ziNoua);
 backupAutoCurand(6000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) backupAutoCurand(5000); });
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) momentBara(); });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ momentBara(); ziNoua(); } });
 setTimeout(()=>{ try{ verificaLinkPrimit(); }catch(e){} }, 300);
 requestAnimationFrame(()=>{ try{ if(window.introPleaca) window.introPleaca(); }catch(e){} });
 setTimeout(()=>{ try{ checkWhatsNew(); }catch(e){} }, 900);
