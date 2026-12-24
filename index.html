@@ -1579,8 +1579,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <button class="mrow" onclick="shUpdate()"><span class="ico" aria-hidden="true" style="--mc:#3E9E6B"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.4 12a7.4 7.4 0 0 1-12.8 5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" opacity=".7"/><path d="M4.6 12a7.4 7.4 0 0 1 12.8-5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M18.6 3.4v4.4h-4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.4 20.6v-4.4h4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg></span><span>Adu versiunea nouă<small>Dacă tocmai a apărut o actualizare și încă nu a ajuns la tine</small></span></button>
       <button class="mrow" onclick="shDiag()"><span class="ico" aria-hidden="true" style="--mc:#6B7A85"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.6 4.8a5 5 0 0 1-6.6 6.4l-6.6 6.6a2 2 0 1 1-2.8-2.8l6.6-6.6a5 5 0 0 1 6.4-6.6l-3 3 .6 2.4 2.4.6z" fill="#fff"/><circle cx="5" cy="19" r=".9" fill="currentColor"/></svg></span><span>Diagnostic tehnic<small>Starea instalării, util dacă ceva nu merge</small></span></button>
     </div>
-    <p class="muted" style="padding:0 6px">Nivelo v2.18.1 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
-      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.18.1%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
+    <p class="muted" style="padding:0 6px">Nivelo v2.19 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
+      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.19%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
   </section>
 </main>
 
@@ -1669,7 +1669,7 @@ var PORNIT = false, ULTIMA_EROARE = null;
 })();
 
 /* ================= STOCARE ================= */
-const APP_VER='v2.18.1';
+const APP_VER='v2.19';
 /* Android citește manifestul — numele, iconița, scurtăturile — o singură dată, la
    instalare, și îl păstrează așa până la reinstalare. Codul se actualizează singur,
    configurarea nu. De aceea ținem minte când s-a schimbat ultima dată configurarea:
@@ -2322,6 +2322,7 @@ async function backupAuto(){
     if(i && (DOSAR_STARE || dKey(i.ts)!==dKey(Date.now()) || (i.rev!==rev && Date.now()-i.ts>3600e3))) await scrieInDosar(false);
   } finally{ AUTO_LUCREAZA=false; }
   try{ renderBkLine(); renderMore(); }catch(e){}
+  await driveAuto();
 }
 let AUTO_REV=-1;
 async function alegeDosar(){
@@ -2345,11 +2346,108 @@ function dosarMesaj(){                // '' | 'azi' | 'vechi' | 'cere' | 'eroare
   if(dKey(i.ts)===dKey(Date.now())) return '';
   return Date.now()-i.ts<3*864e5 ? 'azi' : 'vechi';
 }
+/* ================= COPIA ÎN GOOGLE DRIVE (v2.19) =================
+   Un singur fișier, ales o dată prin fereastra Android; aplicația îl rescrie singură, cel mult o dată
+   pe zi, în ACELAȘI format ca „Backup acum", deci se pune la loc cu Import. Trimiterea pe internet o face
+   aplicația Drive. Nu se scrie niciodată peste un jurnal mult mai mare fără acordul omului. */
+const DRIVE_KEY='nivelo_drive';
+let DRIVE_STARE='', DRIVE_LUCREAZA=false;      // '' | 'cere' | 'eroare' | 'mic'
+const poateDrive=()=>!!NATIV && typeof NATIV.drive==='function';
+function driveInfo(){
+  if(!poateDrive()) return null;
+  try{ if(!NATIV.drive()) return null; }catch(e){ return null; }
+  let i=null; try{ i=JSON.parse(localStorage.getItem(DRIVE_KEY)); }catch(e){}
+  return i || {ts:0, n:0, rev:-1};
+}
+/* Copia din afara telefonului e proaspătă: atunci nu mai are rost amintirea săptămânală. */
+function driveLaZi(){ const i=driveInfo(); return !!i && i.ts>0 && (i.rev===readRev() || zileCalendar(i.ts, Date.now())<7); }
+async function scrieInDrive(sigur){
+  const v=driveInfo(); if(!v || !S.events.length || DRIVE_LUCREAZA) return false;
+  DRIVE_LUCREAZA=true;
+  try{
+    if(!NATIV.drivePermis()){ DRIVE_STARE='cere'; return false; }
+    const n=S.events.length, rev=readRev(), txt=JSON.stringify(S);
+    /* Fișier abia ales sau despre care nu mai știm nimic (telefon nou, date șterse): întâi vedem ce e în el.
+       Dacă nu se poate citi, nu se scrie: altfel un jurnal aproape gol ar înlocui singura copie bună. */
+    if(!sigur && !v.n){
+      const are=interpreteaza(await natCere('drive.citeste')||'');
+      if(are){ v.n=are.events.length; localStorage.setItem(DRIVE_KEY, JSON.stringify({ts:0, n:v.n, rev:-1})); }
+    }
+    if(!sigur && v.n>20 && n<v.n*0.8){ DRIVE_STARE='mic'; return false; }
+    if(!verifyBackup(txt).ok){ DRIVE_STARE='eroare'; return false; }
+    await natCere('drive.scrie', txt);
+    // recitit din Drive; imediat după scriere poate răspunde încă varianta veche, deci mai încearcă
+    let bun=false;
+    for(const ms of [300, 2500, 6000]){ await new Promise(g=>setTimeout(g,ms)); try{ if(await natCere('drive.citeste')===txt){ bun=true; break; } }catch(e){} }
+    if(!bun) throw new Error('necitit');
+    try{ localStorage.setItem(DRIVE_KEY, JSON.stringify({ts:Date.now(), n, rev})); }catch(e){}
+    DRIVE_STARE=''; return true;
+  }catch(e){ DRIVE_STARE='eroare'; return false; }
+  finally{ DRIVE_LUCREAZA=false; }
+}
+async function driveAuto(){
+  const i=driveInfo(); if(!i) return;
+  if(dKey(i.ts)===dKey(Date.now()) || i.rev===readRev()) return;
+  await scrieInDrive(false);
+  try{ renderBkLine(); renderMore(); bannerCheck(); }catch(e){}
+}
+/* O zi fără internet nu e o problemă de anunțat; trei zile la rând, da. */
+function driveMesaj(){
+  const i=driveInfo(); if(!i || !DRIVE_STARE) return '';
+  if(DRIVE_STARE==='eroare' && i.ts && Date.now()-i.ts<3*864e5) return '';
+  return DRIVE_STARE;
+}
+async function driveGata(ok){ renderBkLine(); renderMore(); bannerCheck(); if($('copiibody')) await shCopii(); return ok; }
+async function alegeDrive(){
+  iesiPutin();
+  const inainte=driveInfo();
+  try{ await natCere('drive.alege', 'Nivelo_Drive_'+(S.settings.name||'profil').replace(/[^\p{L}\p{N}]+/gu,'_')+'.json'); }
+  catch(e){
+    if(e.name==='AbortError') return;
+    shAlert(e.message==='pe telefon'
+      ? 'Locul ales e tot pe telefon, deci s-ar pierde odată cu el. Încearcă din nou: în fereastra Android apasă pe cele trei linii din stânga sus și alege Drive.'
+      : 'Drive nu a dat voie aplicației să țină minte fișierul. Rămâne „Backup acum”, de mână.', {ic:'☁️', title:'Nu e în Google Drive'});
+    return;
+  }
+  try{ localStorage.removeItem(DRIVE_KEY); }catch(e){}
+  DRIVE_STARE=''; toast('Se scrie în Drive…');
+  const ok=await scrieInDrive(false); await driveGata(ok);
+  if(DRIVE_STARE==='mic') intreabaDrive();
+  else if(ok) toast('Copia în Drive e pornită', true);
+  else shAlert('Fișierul s-a creat, dar nu l-am putut reciti ca să fiu sigur că e întreg. Verifică internetul; mai încerc singur la următoarea deschidere.', {ic:'☁️', title:'Drive nu a confirmat încă'});
+}
+async function driveAcum(){
+  if(DRIVE_STARE==='cere'){ alegeDrive(); return; }
+  toast('Se scrie în Drive…'); const ok=await driveGata(await scrieInDrive(false));
+  if(DRIVE_STARE==='mic') intreabaDrive(); else toast(ok?'Copie scrisă în Drive și verificată':'Copia nu s-a putut scrie. Verifică internetul.', ok);
+}
+function intreabaDrive(){
+  const i=driveInfo(); if(!i) return;
+  shConfirm('În fișierul din Drive sunt '+nUnit(i.n,'intrări','o intrare')+', iar aici '+nUnit(S.events.length,'intrări','o intrare')+'. Dacă scriu acum, copia mai mare se pierde. Dacă ai telefon nou, renunță și pune întâi jurnalul la loc cu Import.',
+    async()=>{ const ok=await driveGata(await scrieInDrive(true)); toast(ok?'Copie scrisă în Drive și verificată':'Copia nu s-a putut scrie. Verifică internetul.', ok); },
+    {title:'Jurnalul de aici e mult mai mic', confirmLabel:'Scrie oricum'});
+}
+function opresteDrive(){ try{ NATIV.driveUita(); localStorage.removeItem(DRIVE_KEY); }catch(e){} DRIVE_STARE=''; driveGata(true); toast('Oprit. Fișierul din Drive rămâne acolo.'); }
+function driveCard(){
+  const i=driveInfo(), m=driveMesaj();
+  if(i) return `<b>3 · Google Drive</b><p>${m==='cere'?'Accesul la fișierul din Drive s-a pierdut. Alege-l din nou.':m==='mic'?'Jurnalul de aici are mult mai puține intrări decât copia din Drive, așa că <b>nu am scris peste ea</b>.':m==='eroare'?'Nu am mai reușit să scriu în Drive.':'Scriu singur în Drive, cel mult o dată pe zi.'} ${i.ts?'Ultima copie: '+candText(i.ts)+', '+nUnit(i.n,'intrări','o intrare')+', verificată.':'Nicio copie confirmată încă.'}</p>
+      <p class="muted">Un singur fișier, mereu ultimul jurnal. Îl pui la loc cu Import, ca pe orice backup.</p>
+      <button class="btn btn-p" style="margin-top:12px" onclick="driveAcum()">${m==='cere'?'Alege din nou fișierul':'Scrie în Drive acum'}</button>
+      <div class="rowflex"><button class="btn btn-g" onclick="alegeDrive()">Alt fișier</button><button class="btn btn-g" onclick="opresteDrive()">Oprește</button></div>`;
+  const text=`<b>3 · În afara telefonului</b><p>${esc(bkText())}. Dacă telefonul se pierde sau se strică, primele două se pierd cu el.`;
+  if(poateDrive()) return text+` Alegi o dată un fișier în Drive, iar aplicația îl ține la zi singură.</p>
+      <button class="btn btn-p" onclick="alegeDrive()">Pornește copia în Drive</button><p class="muted">În fereastra care se deschide, apasă pe cele trei linii din stânga sus, alege Drive, apoi Salvează.</p>
+      <button class="btn btn-g" onclick="closeSheet(); backupNow()">Doar o copie acum</button>`;
+  return text+` De aceea aplicația îți amintește în continuare, o dată pe săptămână.${NATIV?' Copia automată în Drive are nevoie de cel mai nou APK Nivelo.':''}</p>
+      <button class="btn btn-g" onclick="closeSheet(); backupNow()">Trimite o copie în Drive</button>`;
+}
 function autoText(){
   const i=dosarInfo(), m=dosarMesaj();
   if(m==='cere') return 'Așteaptă permisiunea ta pentru dosar';
   if(m==='eroare') return 'Dosarul nu mai poate fi scris';
-  if(i) return 'Dosar „'+i.nume+'” · '+candText(i.ts);
+  const dr=driveInfo(), dt=dr && dr.ts ? ' · Drive: '+candText(dr.ts) : '';
+  if(i) return 'Dosar „'+i.nume+'” · '+candText(i.ts)+dt;
+  if(dt) return 'Drive: '+candText(dr.ts);
   return poateDosar() ? 'Copii zilnice în aplicație. Alege și un dosar.' : 'Copii zilnice în aplicație';
 }
 async function shCopii(){
@@ -2371,8 +2469,7 @@ async function shCopii(){
       ${l.length?l.slice(0,3).map(rand).join(''):'<p class="muted">Prima se face în câteva secunde după ce deschizi aplicația.</p>'}
       ${l.length>3?`<details class="expl"><summary>${l.length===4?'Încă una':'Încă '+(l.length-3)}</summary>${l.slice(3).map(rand).join('')}</details>`:''}
       ${l.length?'<button class="btn btn-g" onclick="wipeCopii()">Șterge copiile din aplicație</button>':''}</div>
-    <div class="card copcard"><b>3 · În afara telefonului</b><p>${esc(bkText())}. Dacă telefonul se pierde sau se strică, primele două se pierd cu el. De aceea aplicația îți amintește în continuare, o dată pe săptămână.</p>
-      <button class="btn btn-g" onclick="closeSheet(); backupNow()">Trimite o copie în Drive</button></div>`;
+    <div class="card copcard">${driveCard()}</div>`;
 }
 async function puneCopia(id){
   const c=await citesteCopie(id); if(!c){ toast('Copia nu se poate citi'); return; }
@@ -8490,6 +8587,16 @@ function renderBkLine(){
     el.innerHTML=`<div class="bkline warn"><span class="dot" aria-hidden="true"><i></i></span><span class="txt"><b>Backupul automat s-a oprit</b><small>${DOSAR_STARE==='cere'?'Telefonul cere din nou permisiunea.':'Dosarul nu mai poate fi scris.'}</small></span><button onclick="${DOSAR_STARE==='cere'?'dosarAcum()':'shCopii()'}">${DOSAR_STARE==='cere'?'Permite':'Vezi'}</button></div>`;
     return;
   }
+  const dv=driveMesaj();
+  if(dv){
+    el.innerHTML=`<div class="bkline warn"><span class="dot" aria-hidden="true"><i></i></span><span class="txt"><b>Copia din Drive nu e la zi</b><small>${dv==='cere'?'Alege din nou fișierul.':dv==='mic'?'Jurnalul de aici e mult mai mic. Nu am scris peste ea.':'Nu am reușit să scriu în ultimele zile.'}</small></span><button onclick="shCopii()">Vezi</button></div>`;
+    return;
+  }
+  if(driveLaZi()){
+    const di=driveInfo(), fo=dosarInfo();
+    el.innerHTML=`<div class="bkline"><span class="dot" aria-hidden="true"><i></i></span><span class="txt"><b>Copie în Drive: ${candText(di.ts)}</b><small>${fo?'Pe telefon: '+candText(fo.ts)+'. ':''}Se fac singure.</small></span><button onclick="shCopii()">Vezi</button></div>`;
+    return;
+  }
   if(banerBackup()){ el.innerHTML=''; return; }
   const a=bkAge();
   const cls = a.never||a.d>=14 ? 'bad' : a.d>=7 ? 'warn' : '';
@@ -8568,6 +8675,7 @@ function ascundeBanner(b){
    stă acum într-un singur loc, iar linia de jos tace cât timp vorbește bannerul. */
 function banerBackup(){
   if(S.events.length<=3) return false;
+  if(driveLaZi()) return false;
   const never=!S.settings.lastBackup;
   return never || zileCalendar(S.settings.lastBackup, Date.now())>=7;
 }
@@ -8723,6 +8831,9 @@ function applyUpdate(){
    cu care omul a folosit ultima dată aplicația. La prima instalare nu se arată
    nimic: cine tocmai a intrat n-are ce compara. */
 const NOUTATI=[
+  {v:'v2.19', ce:[
+    'Copie automată în Google Drive: alegi o dată fișierul, iar aplicația îl ține la zi. Mai mult → Backup automat. Are nevoie de APK-ul nou.'
+  ]},
   {v:'v2.18.1', ce:[
     'Intrarea pe Azi e curată: cerul nu mai pălește o clipă, iar norii nu mai trec peste text.',
     'Cu backupul automat pornit, linia de jos arată copia de azi.'
