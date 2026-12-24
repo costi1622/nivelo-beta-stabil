@@ -1273,121 +1273,135 @@ html[data-theme="dark"] .bkline button, html[data-theme="dark"] .ghidtrei .nr, h
 .sigur{margin:4px 0 12px; padding:12px 14px; border-radius:14px; background:color-mix(in srgb, var(--high) 14%, var(--card)); color:var(--ink); text-align:left}
 .sigur b{display:block; font-size:calc(16px*var(--fs))} .sigur span{display:block; margin-top:4px; font-size:calc(14px*var(--fs)); line-height:1.4}
 
-/* ================= ATMOSFERĂ (v2.17) — aceeași construcție, același text, altă lumină =================
-   Nicio mărime de text și nicio înălțime de rând nu se schimbă aici. */
-:root{ --shadow:0 0 0 1px rgba(18,36,46,.04), 0 1px 2px rgba(18,36,46,.05), 0 12px 26px -16px rgba(18,36,46,.28);
-  --glic:#0E7C7B; --hcf:#B0672E; --insf:#3F5E8C; --notf:#6B7A85; --bar0:#12242E }
-html[data-theme="dark"]{ --paper:#0B151A; --card:#14232B; --line:#253740; --bar0:#0A141A;
-  --shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 0 0 1px rgba(255,255,255,.025), 0 12px 24px -14px rgba(0,0,0,.8); --glic:#33ADA9; --hcf:#D08A55; --insf:#7FA0D2; --notf:#9AAAB4 }
+/* ================= ATMOSFERĂ (v2.18) — aceeași construcție, același text =================
+   Nicio mărime de text nu se schimbă aici. Culoarea spune ceva doar pe cer, pe cadran și în apa din grafic
+   (glicemia); restul e neutru. */
+:root{ --shadow:0 0 0 1px rgba(18,36,46,.045), 0 1px 2px rgba(18,36,46,.05), 0 10px 22px -16px rgba(18,36,46,.26); --lum:rgba(255,255,255,.9);
+  --curba:cubic-bezier(.2,.8,.25,1); --bar0:#2070B2 }
+html[data-theme="dark"]{ --paper:#0C161B; --card:#15242C; --line:#263841; --lum:rgba(255,255,255,.055);
+  --shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 0 0 1px rgba(255,255,255,.02), 0 12px 24px -14px rgba(0,0,0,.8) }
 
-/* 1. cerul: bara continuă în spatele cardului de sus, în culoarea momentului zilei */
-#topbar, html[data-theme="dark"] #topbar{border-bottom:0}
+/* ---------- 1. cerul: ziua e zi ---------- */
+@property --cer1{syntax:"<color>"; inherits:true; initial-value:#2878B8}
+@property --cer2{syntax:"<color>"; inherits:true; initial-value:#7CC6EE}
+@property --cer3{syntax:"<color>"; inherits:true; initial-value:#D8F0FB}
+@property --aura{syntax:"<color>"; inherits:true; initial-value:rgba(255,246,205,.55)}
+html{--ay:29%; --disc:#FFF6D2; --aura:rgba(255,246,205,.40); --cer1:#2877B5; --cer2:#86CCF2; --cer3:#E2F4FD; --nor:.95}
+html[data-cer="dim"]{--bar0:#33598F; --ay:70%; --disc:#FFF0C4; --aura:rgba(255,222,160,.62); --cer1:#4C6AA2; --cer2:#EBAF94; --cer3:#FFE3B8; --nor:.8}
+html[data-cer="cina"]{--bar0:#3A3B78; --ay:71%; --disc:#FFD9A0; --aura:rgba(255,176,104,.62); --cer1:#74437A; --cer2:#EB7A54; --cer3:#FFC98A; --nor:.42}
+html[data-cer="noapte"]{--bar0:#121B3C; --ay:36%; --disc:transparent; --aura:rgba(190,203,255,.20); --cer1:#1D2A5C; --cer2:#38478F; --cer3:#6A78C6; --nor:0}
+html[data-theme="dark"]{--bar0:#11406A; --aura:rgba(255,240,190,.26); --cer1:#185382; --cer2:#2F7FAE; --cer3:#5FAAC9; --nor:.34}
+html[data-theme="dark"][data-cer="dim"]{--bar0:#213A5F; --aura:rgba(255,214,150,.34); --cer1:#374E7A; --cer2:#97685F; --cer3:#D29A68; --nor:.28}
+html[data-theme="dark"][data-cer="cina"]{--bar0:#24254E; --aura:rgba(255,160,95,.36); --cer1:#523257; --cer2:#9A4B3C; --cer3:#D08250; --nor:.18}
+html[data-theme="dark"][data-cer="noapte"]{--bar0:#0B1128; --aura:rgba(190,203,255,.13); --cer1:#131C40; --cer2:#26316A; --cer3:#424E90; --nor:0}
+#topbar, html[data-theme="dark"] #topbar{background:var(--bar0); border-bottom:0}
 #topbar::after{display:none}
+#topbar .brand span{color:#A9F0E4} #topbar .who{opacity:.95}
+#v-today{position:relative; z-index:0}
 #heroCard{background:none; box-shadow:none; overflow:visible; padding:0; border-radius:0}
 #heroCard::before, #heroCard::after{display:none}
-#hero{position:relative; padding:13px 14px 8px;
-  --ink:#F1F6F8; --ink-soft:#DCE5EA; --line:rgba(255,255,255,.17); --petrol:#5FD0C0;
-  --low:#FF8585; --ok:#4FD59A; --high:#F6BE57; --vhigh:#FF8E6B; --low-ink:#FFA3A3; --ok-ink:#6BE6B0; --high-ink:#F8C76A; --vhigh-ink:#FFA68A; --vlow:#FFB0B0; color:var(--ink)}
-@property --cer1{syntax:"<color>"; inherits:true; initial-value:#0F3C47}
-@property --cer2{syntax:"<color>"; inherits:true; initial-value:#1F7F80}
-@property --cer3{syntax:"<color>"; inherits:true; initial-value:#52B5A6}
-@property --aura{syntax:"<color>"; inherits:true; initial-value:rgba(255,236,180,.26)}
-@property --sec{syntax:"<color>"; inherits:true; initial-value:#12242E}
 #heroSus{position:relative}
 #cer{position:absolute; z-index:-1; left:-14px; right:-14px; top:-14px; bottom:-56px; pointer-events:none; border-radius:0 0 30px 30px; overflow:hidden;
-  background:linear-gradient(180deg, var(--bar0) 0, transparent 56px), radial-gradient(112px 104px at 91% var(--ay), var(--aura) 0%, transparent 100%), linear-gradient(180deg, var(--bar0) 0%, var(--cer1) 64%, var(--cer2) 86%, var(--cer3) 100%)}
-html.gata #heroCard{transition:--cer1 1.6s ease, --cer2 1.6s ease, --cer3 1.6s ease, --aura 1.6s ease}
-#cer .astru{position:absolute; left:90%; top:var(--ay); width:23px; height:23px; margin:-11.5px 0 0 -11.5px; border-radius:50%; background:var(--disc); box-shadow:0 0 16px 3px var(--aura)}
-#cer .astru svg{display:none; width:27px; height:27px; margin:-2px}
-#heroCard[data-moment="sea"] #cer .astru{box-shadow:none} #heroCard[data-moment="sea"] #cer .astru svg{display:block}
+  background:linear-gradient(180deg, var(--bar0) 0, transparent 50px), radial-gradient(78px 74px at 91% var(--ay), var(--aura) 0%, transparent 100%), linear-gradient(180deg, var(--bar0) 0%, var(--cer1) 60%, var(--cer2) 82%, var(--cer3) 100%)}
+html.gata{transition:--cer1 1.6s ease, --cer2 1.6s ease, --cer3 1.6s ease, --aura 1.6s ease}
+#cer .astru{position:absolute; left:91%; top:var(--ay); width:25px; height:25px; margin:-12.5px 0 0 -12.5px; border-radius:50%; background:var(--disc); box-shadow:0 0 0 7px color-mix(in srgb, var(--disc) 22%, transparent), 0 0 26px 6px var(--aura)}
+#cer .astru svg{display:none; width:27px; height:27px; margin:-1px}
+html[data-cer="noapte"] #cer .astru{box-shadow:none} html[data-cer="noapte"] #cer .astru svg{display:block}
 #cer .stea{display:none; position:absolute; width:2.4px; height:2.4px; border-radius:50%; background:#fff}
-#heroCard[data-moment="sea"] #cer .stea{display:block}
-#heroCard{--ay:34%; --disc:#FFF3CF; --aura:rgba(255,236,180,.16); --cer1:#0F3C47; --cer2:#1F7F80; --cer3:#52B5A6}
-#heroCard[data-moment="dim"]{--ay:69%; --disc:#FFDFA6; --aura:rgba(255,200,120,.42); --cer1:#24364A; --cer2:#8A6464; --cer3:#EDAA6E}
-#heroCard[data-moment="cin"]{--ay:69%; --disc:#FFC48F; --aura:rgba(255,150,90,.44); --cer1:#352A43; --cer2:#8F4650; --cer3:#E9825A}
-#heroCard[data-moment="sea"]{--ay:36%; --disc:transparent; --aura:rgba(190,203,255,.20); --cer1:#1A254C; --cer2:#33407F; --cer3:#5F6BB8}
-html[data-theme="dark"] #heroCard{--cer1:#0C2B33; --cer2:#165B5D; --cer3:#2E7F78; --aura:rgba(255,236,180,.16)}
-html[data-theme="dark"] #heroCard[data-moment="dim"]{--cer1:#1A2838; --cer2:#5E4548; --cer3:#A8764E; --aura:rgba(255,200,120,.28)}
-html[data-theme="dark"] #heroCard[data-moment="cin"]{--cer1:#261E32; --cer2:#64323A; --cer3:#A65B40; --aura:rgba(255,150,90,.30)}
-html[data-theme="dark"] #heroCard[data-moment="sea"]{--cer1:#131B3A; --cer2:#252F61; --cer3:#434D88; --aura:rgba(190,203,255,.13)}
-#heroJos{position:relative; background:var(--card); border-radius:22px; padding:2px 14px 6px; box-shadow:0 0 0 1px rgba(255,255,255,.25), 0 18px 34px -18px rgba(10,25,35,.55)}
-html[data-theme="dark"] #heroJos{box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 18px 34px -16px rgba(0,0,0,.85)}
+html[data-cer="noapte"] #cer .stea{display:block}
+#cer .nor{position:absolute; width:92px; height:34px; color:#fff; opacity:var(--nor)} #cer .nor svg{display:block; overflow:visible; width:100%; height:100%}
+html[data-cer="noapte"] #cer .nor{display:none}
+#cer .nor.a{left:58%; top:65%} #cer .nor.b{left:-6%; top:63%; width:76px; height:28px} #cer .nor.c{left:71%; top:21%; width:56px; height:21px; opacity:calc(var(--nor) * .8)}
 
-/* pe celelalte ecrane, bara ia culoarea secțiunii, ca iconița de jos */
-#topbar[data-v="hist"]{--sec:#4F7FB0} #topbar[data-v="foods"]{--sec:#D2584B} #topbar[data-v="stats"]{--sec:#3E9E6B} #topbar[data-v="more"]{--sec:#8494A0}
-#topbar[data-v="today"]{--sec:var(--bar0)}
-#topbar, html[data-theme="dark"] #topbar{background:radial-gradient(75% 190% at 100% 100%, color-mix(in srgb, var(--sec) 62%, var(--bar0)) 0%, transparent 100%), var(--bar0)}
-html[data-theme="dark"] #topbar{background:radial-gradient(75% 190% at 100% 100%, color-mix(in srgb, var(--sec) 36%, var(--bar0)) 0%, transparent 100%), var(--bar0)}
-html.gata #topbar{transition:--sec .38s ease}
+/* ---------- 2. glicemia: un cadran alb, ca un instrument; pe cer rămâne doar text alb ---------- */
+#hero{position:relative; padding:13px 14px 8px; color:#fff}
+#hero .empty, #hero .empty b, #hero .empty .hint{color:#fff}
+#dial .gauge{border-radius:50%; background:var(--card); box-shadow:0 0 0 4px color-mix(in srgb, var(--card) 34%, transparent), 0 10px 22px -8px rgba(8,22,40,.55)}
+#dial .gauge svg{position:relative; padding:4px; box-sizing:border-box}
+#hero .state{display:inline-block; padding:1px 10px 1px 8px; border-radius:99px; color:var(--pill-ink) !important; background:var(--zi, var(--ink-soft)); box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 3px 8px -3px rgba(8,22,40,.5)}
+#heroCard[data-zona="jos"]{--zi:var(--low-ink)} #heroCard[data-zona="tinta"]{--zi:var(--ok-ink)} #heroCard[data-zona="sus"]{--zi:var(--high-ink)} #heroCard[data-zona="fsus"]{--zi:var(--vhigh-ink)}
+#hero .delta, #hero .ago{text-shadow:0 1px 2px rgba(10,28,56,.38)} #hero .delta{color:#fff !important} #hero .ago{color:rgba(255,255,255,.96)}
 
-/* 2. cadranul luminează pe cer, în culoarea intervalului */
-#dial svg{overflow:visible}
-#dial .arc{filter:drop-shadow(0 0 6px color-mix(in srgb, var(--zonc, transparent) 60%, transparent))}
-#dial .gauge::before{content:""; position:absolute; inset:9px; border-radius:50%; background:rgba(8,20,28,.26)}
-
-/* 3. cele șase cifre: nuanța familiei lor, ca pe butoane */
-.mini3 div{position:relative; overflow:hidden; background:linear-gradient(180deg, color-mix(in srgb, var(--fam) 7%, var(--card)), color-mix(in srgb, var(--fam) 14%, var(--card))); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--fam) 11%, transparent)}
-html[data-theme="dark"] .mini3 div{background:linear-gradient(180deg, color-mix(in srgb, var(--fam) 20%, var(--card)), color-mix(in srgb, var(--fam) 11%, var(--card)))}
-.mini3 div:nth-child(-n+2){--fam:var(--glic)} .mini3 div:nth-child(3){--fam:var(--hcf)} .mini3 div:nth-child(n+4){--fam:var(--insf)}
+/* ---------- 3. cele șase cifre și graficul, pe apă ---------- */
+#heroJos{position:relative; background:var(--card); border-radius:22px; padding:2px 14px 0; overflow:hidden; box-shadow:0 0 0 1px rgba(18,36,46,.04), 0 18px 34px -20px rgba(10,25,45,.55)}
+html[data-theme="dark"] #heroJos{box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 18px 34px -16px rgba(0,0,0,.85)}
+.mini3 div{position:relative; overflow:hidden; background:var(--paper); box-shadow:inset 0 1px 0 var(--lum)}
 .mini3 div.cubara::before, .mini3 div.cubara::after{content:""; position:absolute; left:0; bottom:0; height:3px; width:100%; background:color-mix(in srgb, var(--ok) 22%, transparent)}
 .mini3 div.cubara::after{width:var(--p,0%); background:var(--ok); border-radius:0 3px 3px 0; transform-origin:left}
+#spark{position:relative; margin:9px -14px 0; --apac:var(--ok)} #spark:empty{height:8px}
+#spark svg{height:118px} .sparkw{border-radius:0; outline-offset:-3px}
+.sparksum{margin:0 14px; position:relative} .sparksum summary, .sparksum p{color:var(--ink)}
+#noapte, #bazrand{position:relative; background:var(--card); margin:0 -14px; padding:0 14px}
+.apa{position:absolute; inset:0; overflow:hidden; pointer-events:none}
+.apa .corp{position:absolute; left:0; right:0; top:0; height:260px; transform:translateY(var(--la)); color:var(--apac); transition:transform .6s var(--curba), color .5s ease}
+.apa .corp::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, currentColor, transparent 170px); opacity:.34}
+.apa .corp::before{content:""; position:absolute; inset:0; background:linear-gradient(180deg, currentColor, transparent 46px); opacity:.17}
+.apa .val{position:absolute; left:0; bottom:100%; width:calc(100% + 480px); height:13px; background:currentColor; opacity:.34;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 13%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 13V5.500C27 -.5 53 -.5 80 5.500S133 11.500 160 5.500V13Z%22/%3E%3C/svg%3E") 0 0/160px 13px repeat-x; mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 13%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 13V5.500C27 -.5 53 -.5 80 5.500S133 11.500 160 5.500V13Z%22/%3E%3C/svg%3E") 0 0/160px 13px repeat-x}
+.apa .val.v2{opacity:.17; height:17px; -webkit-mask-size:210px 17px; mask-size:210px 17px; transform:translateX(-400px)}
+html[data-theme="dark"] .apa .corp::after{opacity:.40} html[data-theme="dark"] .apa .val{opacity:.40} html[data-theme="dark"] .apa .val.v2{opacity:.2}
+.apa.curge .corp{animation:apaUrca 1.3s var(--curba)}
+.apa.curge .val{animation:apaVal 13s cubic-bezier(.12,.55,.3,1)} .apa.curge .val.v2{animation:apaVal2 13s cubic-bezier(.12,.55,.3,1)}
+@keyframes apaUrca{from{transform:translateY(var(--de))}}
+@keyframes apaVal{from{transform:translateX(-480px)} to{transform:translateX(0)}}
+@keyframes apaVal2{from{transform:translateX(-10px)} to{transform:translateX(-400px)}}
 
-/* 4. graficul zilei, cu apa */
-.apa{fill-opacity:.17; transform:translateY(var(--la)); transition:transform .45s cubic-bezier(.2,.8,.25,1), fill .45s ease}
-html[data-theme="dark"] .apa{fill-opacity:.22}
-.apa .creasta{transform:scaleY(0)}
-.apa.urca{animation:apaUrca 1.1s cubic-bezier(.2,.8,.25,1) both} .apa.urca .creasta{animation:apaVal 2s cubic-bezier(.3,.6,.4,1) both}
-@keyframes apaUrca{from{transform:translateY(var(--de))} to{transform:translateY(var(--la))}}
-@keyframes apaVal{0%{transform:translateX(0) scaleY(1)} 70%{transform:translateX(-170px) scaleY(.55)} 100%{transform:translateX(-224px) scaleY(0)}}
-@media (prefers-reduced-motion:reduce){.apa{transition:none} .apa.urca,.apa.urca .creasta{animation:none}}
-
-/* 5. butoanele de notare: fiecare cu lumina lui */
-#quick button{border-radius:18px; background:linear-gradient(180deg, color-mix(in srgb, var(--qc) 5%, var(--card)), color-mix(in srgb, var(--qc) 16%, var(--card)))}
-#quick button .ico{border-radius:13px; box-shadow:inset 0 1px 0 rgba(255,255,255,.38), 0 7px 13px -5px color-mix(in srgb, var(--qc) 85%, transparent)}
-#quick button:nth-child(1){--qc:#0E7C7B} #quick button:nth-child(2){--qc:#B0672E} #quick button:nth-child(3){--qc:#3F5E8C} #quick button:nth-child(4){--qc:#6B7A85}
-html[data-theme="dark"] #quick button:nth-child(1){--qc:#33ADA9} html[data-theme="dark"] #quick button:nth-child(2){--qc:#C9824A} html[data-theme="dark"] #quick button:nth-child(3){--qc:#6F92C8}
-
-/* 6. cronologia: cardul spune din culoare ce fel de notare e */
-.ev{border-radius:16px; background:linear-gradient(90deg, color-mix(in srgb, var(--tev, transparent) 13%, var(--card)) 0, var(--card) 46%)}
-.ev[data-t="meal"]{--tev:var(--hcf)} .ev[data-t="ins"]{--tev:var(--insf)} .ev[data-t="note"]{--tev:var(--notf)}
-.pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 3px 7px -3px rgba(18,36,46,.45)}
-.ev .evt{box-shadow:inset 0 1px 0 rgba(255,255,255,.38), 0 3px 6px -2px rgba(18,36,46,.4)}
-.daypart{color:color-mix(in srgb, var(--dpc) 38%, var(--ink))}
-
+/* ---------- 4. finisaj: aceeași lumină și același răspuns la atingere peste tot ---------- */
+.card{border-radius:20px} .ev{border-radius:16px} .btn{border-radius:16px}
+#quick button{border-radius:18px} #quick button .ico{border-radius:13px}
+.stat{box-shadow:inset 0 1px 0 var(--lum); border-radius:14px}
+.pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.24), 0 2px 5px -2px rgba(18,36,46,.4)}
 .urmeaza{display:inline-block; margin-left:5px; padding:1px 8px; border-radius:99px; font-size:calc(12px*var(--fs)); font-weight:700; color:var(--petrol); background:color-mix(in srgb, var(--petrol) 13%, var(--card)); vertical-align:1px}
 .frow.cand .chips.masa{display:grid; grid-template-columns:repeat(4,1fr)}
+/* insigna HC din Alimente: fără contur, intensitatea rămâne în puncte și într-o nuanță abia simțită */
+.fooditem .hcb.hc1, .fooditem .hcb.hc2, .fooditem .hcb.hc3{border-color:transparent; border-radius:12px; background:color-mix(in srgb, var(--hc) var(--hx), var(--paper)); box-shadow:inset 0 1px 0 var(--lum)}
+.fooditem .hcb.hc1{--hx:4%} .fooditem .hcb.hc2{--hx:9%} .fooditem .hcb.hc3{--hx:16%}
+/* butonul principal și alegerea activă */
+.btn.btn-p:not(.panou .btn-p), .chip.on, .bkline button{background:linear-gradient(180deg,#14908C,#0B716F); border-color:transparent; color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.24), 0 7px 14px -8px rgba(11,110,109,.75)}
+html[data-theme="dark"] .btn.btn-p:not(.panou .btn-p), html[data-theme="dark"] .chip.on, html[data-theme="dark"] .bkline button{background:linear-gradient(180deg,#1C8784,#146E6C); border-color:transparent; color:#fff}
+.btn-g:not(.panou .btn-g){box-shadow:inset 0 0 0 1px var(--line)} .btn-danger{box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 7px 14px -8px rgba(160,40,40,.7)}
+.chip:not(.on){box-shadow:inset 0 1px 0 var(--lum), 0 1px 2px rgba(18,36,46,.05)}
+.hjump .zibtn{box-shadow:0 1px 2px rgba(18,36,46,.06)}
+/* atingerea: se luminează exact ce ai apăsat */
+.btn, .chip, #quick button, .ev, .mrow, .zibtn, .fmain, .foodhit, .bkline button{transition:transform .12s var(--curba), background-color .16s ease, border-color .16s ease, color .16s ease, filter .16s ease}
+.btn:active, .chip.on:active, .bkline button:active{filter:brightness(.93)}
+#quick button:active, .ev:active, .chip:not(.on):active, .zibtn:active{background:color-mix(in srgb, var(--petrol) 9%, var(--card))}
+.mrow:active, .fmain:active{background:color-mix(in srgb, var(--petrol) 8%, transparent); border-radius:14px}
+/* câmpul în care scrii: un singur inel, moale */
+.inp{transition:border-color .16s ease, box-shadow .16s ease}
+.inp:focus, .inp:focus-visible{outline:none; border-color:var(--petrol); box-shadow:0 0 0 4px color-mix(in srgb, var(--petrol) 17%, transparent)}
+.fsearch .inp{border-radius:16px}
+/* bara de jos și semnul care alunecă */
+#tabs{border-top-color:transparent; box-shadow:0 -1px 0 var(--line), 0 -10px 24px -18px rgba(18,36,46,.35)}
+#tabmark{background:linear-gradient(90deg, transparent 0 32%, var(--petrol) 32% 68%, transparent 68%); height:3px}
+#tabs button.on .ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.34), 0 5px 10px -4px color-mix(in srgb, var(--tabc) 70%, transparent)}
+/* ferestre și mesaje */
+#sheet, #sheet2{border-radius:26px 26px 0 0} #sheet > .maner, #sheet2 > .maner{height:4px; width:38px; background:color-mix(in srgb, var(--ink-soft) 32%, transparent)}
+#toast, #undobar{box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 14px 30px -10px rgba(8,20,30,.55)}
+.sparktip{box-shadow:0 8px 18px -8px rgba(8,20,30,.5)}
+.panou{border-radius:22px; box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 14px 28px -16px rgba(10,60,40,.7)}
+.fooditem, .mrow{border-bottom-color:color-mix(in srgb, var(--line) 72%, transparent)}
 
-/* 7. alimente: aceeași culoare după intensitate, cu lumină în loc de contur */
-.fooditem .hcb.hc1, .fooditem .hcb.hc2, .fooditem .hcb.hc3{border-color:transparent; border-radius:13px; --hx:12%; background:linear-gradient(180deg, color-mix(in srgb, var(--hcf) calc(var(--hx) - 5%), var(--card)), color-mix(in srgb, var(--hcf) calc(var(--hx) + 6%), var(--card))); box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px color-mix(in srgb, var(--hcf) 14%, transparent)}
-.fooditem .hcb.hc2{--hx:20%} .fooditem .hcb.hc3{--hx:30%}
-html[data-theme="dark"] .fooditem .hcb{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-
-/* 8. statistici, carduri, butoane, câmpuri */
-.card{border-radius:20px}
-.stat{background:linear-gradient(180deg, color-mix(in srgb, var(--glic) 5%, var(--card)), color-mix(in srgb, var(--glic) 12%, var(--card))); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--glic) 9%, transparent)}
-.btn.btn-p:not(.panou .btn-p), .chip.on{background:linear-gradient(180deg,#178F8C,#0B6E6D); border-color:transparent; box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 9px 16px -9px rgba(11,110,109,.85)}
-html[data-theme="dark"] .btn.btn-p:not(.panou .btn-p), html[data-theme="dark"] .chip.on{background:linear-gradient(180deg,#1C8784,#146E6C); border-color:transparent}
-#tabs{border-top-color:transparent; box-shadow:0 -1px 0 var(--line), 0 -12px 26px -16px rgba(18,36,46,.3)}
-#tabs button.on .ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.38), 0 6px 12px -4px color-mix(in srgb, var(--tabc) 80%, transparent)}
-
-/* 9. mișcarea: pornește doar când intri pe Azi sau când notezi ceva și se oprește singură; în repaus nu rulează nimic */
+/* ---------- 5. mișcarea: la intrarea pe Azi și la o notare; se oprește singură ---------- */
 @keyframes astruRasare{from{transform:translateY(58px); opacity:0} 45%{opacity:1} to{transform:none}}
-@keyframes cerApare{from{opacity:.55} to{opacity:1}}
-@keyframes steaClipeste{0%{opacity:0; transform:scale(.4)} 30%{opacity:var(--st,.8); transform:scale(1.5)} 55%{opacity:.25; transform:scale(1)} 100%{opacity:var(--st,.8); transform:scale(1)}}
-@keyframes cadranLumina{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--zonc, transparent) 45%, transparent)} 100%{box-shadow:0 0 0 20px transparent}}
+@keyframes cerApare{from{opacity:.55}}
+@keyframes steaClipeste{0%{opacity:0; transform:scale(.4)} 30%{opacity:var(--st,.8); transform:scale(1.5)} 55%{opacity:.25; transform:scale(1)} 100%{opacity:var(--st,.8)}}
+@keyframes norTrece{from{transform:translateX(var(--nx,46px))}}
+@keyframes cadranLumina{0%{box-shadow:0 0 0 4px color-mix(in srgb, var(--zonc, transparent) 70%, transparent)} 100%{box-shadow:0 0 0 22px transparent}}
 @keyframes baraCreste{from{transform:scaleX(0)}}
-@keyframes urcaCarduri{from{transform:translateY(14px); opacity:0} to{transform:none; opacity:1}}
+@keyframes urcaCarduri{from{transform:translateY(14px); opacity:0}}
 #v-today.on #cer{animation:cerApare .5s ease-out}
 #v-today.on #cer .astru{animation:astruRasare 1.5s cubic-bezier(.16,.8,.24,1) backwards}
 #v-today.on #cer .stea{opacity:var(--st,.8); animation:steaClipeste 1.5s ease-in-out calc(.35s + var(--i) * .17s) 2 backwards}
-#v-today.on #heroJos{animation:urcaCarduri .42s cubic-bezier(.2,.8,.25,1)}
-#v-today.on #quick button{animation:urcaCarduri .38s cubic-bezier(.2,.8,.25,1) calc(.08s + var(--i,0) * 45ms) backwards}
+#v-today.on #cer .nor{animation:norTrece 11s cubic-bezier(.1,.6,.3,1)} #cer .nor.b{--nx:-40px} #cer .nor.c{--nx:26px}
+#v-today.on #heroJos{animation:urcaCarduri .42s var(--curba)}
+#v-today.on #quick button{animation:urcaCarduri .38s var(--curba) calc(.08s + var(--i,0) * 45ms) backwards}
 #quick button:nth-child(2){--i:1} #quick button:nth-child(3){--i:2} #quick button:nth-child(4){--i:3}
-#dial .gauge{border-radius:50%} #dial.nou .gauge{animation:cadranLumina 1.1s ease-out .35s 2}
+#dial.nou .gauge{animation:cadranLumina 1.1s ease-out .35s 2}
 #mini3.creste .cubara::after{animation:baraCreste .8s cubic-bezier(.33,.12,.22,1) .15s backwards}
 @media (prefers-reduced-motion:reduce){
-  #v-today.on #cer, #v-today.on #cer .astru, #v-today.on #cer .stea, #v-today.on #heroJos, #v-today.on #quick button, #dial.nou .gauge, #mini3.creste .cubara::after{animation:none}
-  html.gata #heroCard, html.gata #topbar{transition:none}
+  #v-today.on #cer, #v-today.on #cer .astru, #v-today.on #cer .stea, #v-today.on #cer .nor, #v-today.on #heroJos, #v-today.on #quick button, #dial.nou .gauge, #mini3.creste .cubara::after, .apa.curge .corp, .apa.curge .val, .apa.curge .val.v2{animation:none}
+  html.gata, .apa .corp{transition:none}
 }
 @media (min-width:561px){ main{overflow-x:visible} body{overflow-x:hidden} #cer{left:calc(50% - 50vw); right:calc(50% - 50vw); border-radius:0 0 44px 44px} }
 @media print{#cer{display:none}}
@@ -1473,7 +1487,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <!-- AZI -->
   <section class="view on" id="v-today">
     <div class="card" id="heroCard">
-      <div id="heroSus"><div id="cer" aria-hidden="true"><i class="stea" style="left:72%;top:30%;--i:0;--st:0.85"></i><i class="stea" style="left:97%;top:61%;--i:1;--st:0.7"></i><i class="stea" style="left:79%;top:67%;--i:2;--st:0.6"></i><i class="stea" style="left:63%;top:20%;--i:3;--st:0.6"></i><i class="stea" style="left:83%;top:17%;--i:4;--st:0.75"></i><i class="stea" style="left:45%;top:16%;--i:5;--st:0.5"></i><i class="astru"><svg viewBox="0 0 24 24"><path d="M20.5 14.4A9 9 0 1 1 9.6 3.5a7.2 7.2 0 0 0 10.9 10.9z" fill="#E9EEFF"/></svg></i></div>
+      <div id="heroSus"><div id="cer" aria-hidden="true"><i class="stea" style="left:72%;top:30%;--i:0;--st:0.85"></i><i class="stea" style="left:97%;top:61%;--i:1;--st:0.7"></i><i class="stea" style="left:79%;top:67%;--i:2;--st:0.6"></i><i class="stea" style="left:63%;top:20%;--i:3;--st:0.6"></i><i class="stea" style="left:83%;top:17%;--i:4;--st:0.75"></i><i class="stea" style="left:45%;top:16%;--i:5;--st:0.5"></i><i class="nor c"><svg viewBox="0 0 92 34" fill="currentColor"><path d="M14 34a12 12 0 0 1-1-23.900A17 17 0 0 1 45 7a13 13 0 0 1 21 5 11 11 0 0 1 14 22z"/></svg></i><i class="astru"><svg viewBox="0 0 24 24"><path d="M20.5 14.4A9 9 0 1 1 9.6 3.5a7.2 7.2 0 0 0 10.9 10.9z" fill="#E9EEFF"/></svg></i><i class="nor a"><svg viewBox="0 0 92 34" fill="currentColor"><path d="M14 34a12 12 0 0 1-1-23.900A17 17 0 0 1 45 7a13 13 0 0 1 21 5 11 11 0 0 1 14 22z"/></svg></i><i class="nor b"><svg viewBox="0 0 92 34" fill="currentColor"><path d="M14 34a12 12 0 0 1-1-23.900A17 17 0 0 1 45 7a13 13 0 0 1 21 5 11 11 0 0 1 14 22z"/></svg></i></div>
       <div id="hero"></div></div>
       <div id="heroJos"><div class="mini3" id="mini3"></div>
       <div id="spark"></div>
@@ -1560,8 +1574,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <button class="mrow" onclick="shUpdate()"><span class="ico" aria-hidden="true" style="--mc:#3E9E6B"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.4 12a7.4 7.4 0 0 1-12.8 5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" opacity=".7"/><path d="M4.6 12a7.4 7.4 0 0 1 12.8-5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M18.6 3.4v4.4h-4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.4 20.6v-4.4h4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg></span><span>Adu versiunea nouă<small>Dacă tocmai a apărut o actualizare și încă nu a ajuns la tine</small></span></button>
       <button class="mrow" onclick="shDiag()"><span class="ico" aria-hidden="true" style="--mc:#6B7A85"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.6 4.8a5 5 0 0 1-6.6 6.4l-6.6 6.6a2 2 0 1 1-2.8-2.8l6.6-6.6a5 5 0 0 1 6.4-6.6l-3 3 .6 2.4 2.4.6z" fill="#fff"/><circle cx="5" cy="19" r=".9" fill="currentColor"/></svg></span><span>Diagnostic tehnic<small>Starea instalării, util dacă ceva nu merge</small></span></button>
     </div>
-    <p class="muted" style="padding:0 6px">Nivelo v2.17.1 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
-      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.17.1%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
+    <p class="muted" style="padding:0 6px">Nivelo v2.18 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
+      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.18%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
   </section>
 </main>
 
@@ -1650,7 +1664,7 @@ var PORNIT = false, ULTIMA_EROARE = null;
 })();
 
 /* ================= STOCARE ================= */
-const APP_VER='v2.17.1';
+const APP_VER='v2.18';
 /* Android citește manifestul — numele, iconița, scurtăturile — o singură dată, la
    instalare, și îl păstrează așa până la reinstalare. Codul se actualizează singur,
    configurarea nu. De aceea ținem minte când s-a schimbat ultima dată configurarea:
@@ -2763,6 +2777,7 @@ function momentBara(){
        // pentru culoarea barei, la 3 noaptea e noapte
        const m = h<5 ? 'noapte' : ({'Dimineața':'dim','Prânz':'pranz','Cină':'cina','Seara / noaptea':'noapte'}[daypart(Date.now())]||'pranz');
        const t=$('topbar'); if(t && t.dataset.m!==m) t.dataset.m=m;
+       const R=document.documentElement; if(R.dataset.cer!==m){ R.dataset.cer=m; culoareBara(); }
        // v2.12.2: iconița „Azi" din bara de jos e lună seara și noaptea (aceleași ore ca nuanța barei de sus)
        const b=document.querySelector('#tabs button[data-v="today"]'); if(b) b.classList.toggle('luna', m==='noapte'); }catch(e){}
 }
@@ -2778,7 +2793,7 @@ function go(v){
   const ordine=['today','hist','foods','stats','more'];
   const deLa=ECRAN_CURENT, i0=ordine.indexOf(deLa), i1=ordine.indexOf(v);
   ECRAN_CURENT=v;
-  if(v!=='today'){ DIAL_PCT=null; RAU_ANIMAT=false; }   // la revenire, arcul se desenează din nou de la zero
+  if(v!=='today'){ DIAL_PCT=null; APA_Y=null; RAU_ANIMAT=false; }   // la revenire, arcul se desenează din nou de la zero
   if(v!=='stats') STATS_PREV=null;
   document.querySelectorAll('.view').forEach(x=>{ x.classList.remove('on','intra-dr','intra-st','intrat'); });
   $('v-'+v).classList.add('on');
@@ -2851,7 +2866,10 @@ function lockScroll(on){
 function culoareBara(){
   const m=document.querySelector('meta[name="theme-color"]'); if(!m || !m.setAttribute) return;
   const intunecat=document.documentElement.dataset.theme==='dark';
-  m.setAttribute('content', !intunecat ? '#12242E' : anySheet() ? '#0E1B23' : '#0A141A');
+  /* v2.18: bara telefonului continuă cerul; cu o fereastră deschisă se stinge odată cu pagina */
+  const c=(getComputedStyle(document.documentElement).getPropertyValue('--bar0').trim().match(/^#([0-9a-f]{6})$/i)||[])[1];
+  const v=c ? [0,2,4].map(i=>parseInt(c.substr(i,2),16)) : [18,36,46], f=anySheet() ? .55 : 1, b=anySheet() ? [18,36,46] : v;
+  m.setAttribute('content', '#'+v.map((x,i)=>Math.round(x*f+b[i]*(1-f)).toString(16).padStart(2,'0')).join('').toUpperCase());
   if(NATIV) bareNative();
 }
 /* v2.16: în APK, și bara de jos a telefonului continuă culoarea ecranului (bara de taburi sau fereastra
@@ -3396,7 +3414,7 @@ function readTime(id){
   return ORA_VIITOR ? null : t;
 }
 /* Cât mai e până la o masă notată dinainte; dispare singur când vine ora ei. */
-function urmeazaTxt(ts){ const m=Math.ceil((ts-Date.now())/60000); return m<1 ? '' : m<60 ? 'peste '+m+' min' : 'peste '+Math.floor(m/60)+' h'+(m%60?' '+two(m%60):''); }
+function urmeazaTxt(ts){ const m=Math.ceil((ts-Date.now())/60000); return m<1 || m>300 ? '' : m<60 ? 'peste '+m+' min' : 'peste '+Math.floor(m/60)+' h'+(m%60?' '+two(m%60):''); }
 function urmeazaHtml(ts){ const x=urmeazaTxt(ts); return x ? ` <span class="urmeaza" data-ts="${ts}">${x}</span>` : ''; }
 function urmeazaAcum(){ document.querySelectorAll('.urmeaza').forEach(e=>{ const x=urmeazaTxt(+e.dataset.ts); if(x) e.textContent=x; else e.remove(); }); }
 function mesajOra(){ return ORA_VIITOR==='masa' ? 'O masă se poate nota cu cel mult 3 ore înainte' : ORA_VIITOR ? 'Data și ora sunt în viitor' : 'Verifică data și ora'; }
@@ -4861,7 +4879,7 @@ function sparkLeaga(){
   w.addEventListener('blur', ()=>sparkAscunde(300));
 }
 var APA_Y=null;
-function sparkApa(v){ const a=document.querySelector('#sparkw .apa'); if(!a||!SPARK) return; a.classList.remove('urca'); a.style.setProperty('--la',SPARK.Y(v).toFixed(1)+'px'); a.style.fill=rangeColor(v); }
+function sparkApa(v){ const a=document.querySelector('#spark .apa'); if(!a||!SPARK) return; a.style.setProperty('--la',Math.round(SPARK.Y(v))+'px'); $('spark').style.setProperty('--apac',rangeColor(v)); }
 function renderSpark(evs){
   const pts=evs.filter(e=>e.type==='gluc').map(e=>({x:new Date(e.ts).getHours()*60+new Date(e.ts).getMinutes(), v:e.gluc.v, ts:e.ts}));
   if(pts.length<2){ $('spark').innerHTML=''; SPARK=null; return; }
@@ -4870,15 +4888,13 @@ function renderSpark(evs){
      Proporțiile de aici sunt alese să se apropie de înălțimea reală din CSS. */
   /* Înălțimea din viewBox merge împreună cu cea din CSS: dacă rămân diferite, desenul
      se strivește pe verticală și punctele devin ovale. */
-  const s=S.settings, W=340, H=96, P=7, LP=26, BP=13;
+  const s=S.settings, W=340, H=118, P=12, LP=26, BP=19;
   const ymax=Math.max(260, ...pts.map(p=>p.v))+20, ymin=40;
-  const X=m=>LP+(m/1439)*(W-LP-P);
+  const X=m=>14+(m/1439)*(W-28);
   const Y=v=>H-BP-((Math.min(v,ymax)-ymin)/(ymax-ymin))*(H-P-BP);
-  const band=`<rect x="${LP}" y="${Y(s.high)}" width="${W-LP-P}" height="${Math.max(2,Y(s.low)-Y(s.high))}" style="fill:color-mix(in srgb, var(--ok) 15%, var(--card))"/>`;
-  /* Marginile țintei, scrise. Până acum banda verde arăta unde e ținta, dar nu și între
-     ce valori; cine se uită rapid nu avea niciun reper numeric pe verticală. */
-  const yLab=[s.low,s.high].map(v=>`<text x="${LP-4}" y="${(Y(v)+3).toFixed(1)}" font-size="10" fill="var(--ink-soft)" text-anchor="end">${v}</text>`
-    +`<line x1="${LP}" y1="${Y(v).toFixed(1)}" x2="${W-P}" y2="${Y(v).toFixed(1)}" stroke="var(--petrol)" stroke-opacity=".28" stroke-width="1"/>`).join('');
+  /* ținta: două linii punctate, cu valorile lor; apa de dedesubt are deja culoarea intervalului */
+  const yLab=[s.low,s.high].map(v=>`<line x1="0" y1="${Y(v).toFixed(1)}" x2="${W}" y2="${Y(v).toFixed(1)}" stroke="var(--ink)" stroke-opacity=".32" stroke-width="1" stroke-dasharray="2 4"/>`
+    +`<text x="5" y="${(Y(v)-4).toFixed(1)}" font-size="10" fill="var(--ink)" fill-opacity=".8">${v}</text>`).join('');
   const line=pts.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
   /* v2.12.1: sub linie, o umbră colorată după intervalul valorilor (aceleași culori ca
      punctele), care se stinge spre baza graficului.
@@ -4890,11 +4906,11 @@ function renderSpark(evs){
     <linearGradient id="sparkStinge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
     <mask id="sparkMasca"><rect x="0" y="0" width="${W}" height="${H}" fill="url(#sparkStinge)"/></mask></defs>`;
   const ult=pts[pts.length-1];
-  /* v2.17 — apa: umple graficul până la ultima glicemie, în culoarea intervalului ei. Pleacă de unde
-     era, nu de la zero; valul se liniștește în două secunde, apoi nu mai mișcă nimic. Sub deget,
-     nivelul urmează măsurătoarea atinsă (`sparkApa`). */
-  const yA=Y(ult.v), deA=APA_Y==null?H:APA_Y, val=Math.abs(deA-yA)>.5; APA_Y=yA;
-  const apa=`<clipPath id="apaClip"><rect x="${LP}" y="0" width="${W-LP-P}" height="${H-BP}" rx="8"/></clipPath><g clip-path="url(#apaClip)"><g class="apa${val?' urca':''}" style="--la:${yA.toFixed(1)}px;--de:${deA.toFixed(1)}px;fill:${rangeColor(ult.v)}"><rect x="0" y="0" width="${W}" height="${H}"/><path class="creasta" d="M0 0${' q28 -11 56 0'.repeat(12)} Z"/></g></g>`;
+  /* v2.18 — apa: ține toată lățimea și tot fundul cardului, până la ultima glicemie, în culoarea
+     intervalului ei. Pleacă de unde era, nu de la zero; valul încetinește și se oprește singur
+     (13 s), dar rămâne val. Sub deget, nivelul și culoarea urmează măsurătoarea atinsă. */
+  const yA=Y(ult.v), deA=APA_Y==null?H+40:APA_Y, val=APA_Y==null || Math.abs(deA-yA)>.5; APA_Y=yA;
+  const apa=`<div class="apa${val?' curge':''}" style="--la:${Math.round(yA)}px;--de:${Math.round(deA)}px" aria-hidden="true"><div class="corp"><i class="val v2"></i><i class="val"></i></div></div>`;
   const puls=`<circle class="sparkpuls" cx="${X(ult.x).toFixed(1)}" cy="${Y(ult.v).toFixed(1)}" r="4" fill="none" stroke="${rangeColor(ult.v)}" stroke-width="2"/>`;
   /* `--i` dă fiecărui punct rândul lui: apar unul câte unul, în urma liniei care se
      trasează, nu toate odată la final. Întârzierea e proporțională cu poziția, deci
@@ -4904,15 +4920,16 @@ function renderSpark(evs){
      câțiva centimetri. Scrisă și aici, nu adăuga nimic și, când ultimele măsurători
      sunt apropiate în timp, cădea peste punctele vecine. */
   /* Ultima etichetă e 24, nu 00: altfel ziua pare că se termină unde a început. */
-  const ticks=[0,6,12,18,24].map(h=>`<text x="${X(Math.min(h*60,1439)).toFixed(1)}" y="${H-2}" font-size="10" fill="var(--ink-soft)" text-anchor="middle">${two(h)}</text>`).join('');
+  const ticks=[0,6,12,18,24].map(h=>`<text x="${X(Math.min(h*60,1439)).toFixed(1)}" y="${H-5}" font-size="10" fill="var(--ink)" fill-opacity=".8" text-anchor="${h===0?'start':h===24?'end':'middle'}">${two(h)}</text>`).join('');
   const rezL=sparkSummary(pts), rez=rezL.join(' ');
   // eticheta pentru cititoarele de ecran are nevoie de context („ce e imaginea asta?");
   // textul vizibil stă deja sub titlul „Graficul în cuvinte", deci acolo prefixul ar fi de prisos
   SPARK={pts, evs, X, Y, W, H, ales:null, ascunde:0};
-  $('spark').innerHTML=`<div id="sparkw" class="sparkw" role="img" tabindex="0" aria-label="${esc('Graficul zilei. '+rez+' Cu săgețile stânga și dreapta treci prin măsurători.')}">
+  $('spark').style.setProperty('--apac', rangeColor(ult.v));
+  $('spark').innerHTML=`${apa}<div id="sparkw" class="sparkw" role="img" tabindex="0" aria-label="${esc('Graficul zilei. '+rez+' Cu săgețile stânga și dreapta treci prin măsurători.')}">
     <div class="sparktip" aria-live="polite"></div>
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    ${umbra}${apa}${band}${yLab}<line class="sparkcur" x1="0" y1="${P}" x2="0" y2="${H-BP}" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="2 2.5"/>
+    ${umbra}${yLab}<line class="sparkcur" x1="0" y1="${P}" x2="0" y2="${H-BP}" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="2 2.5"/>
     <path class="sparkline" pathLength="1" d="${line}" fill="none" stroke="url(#sparkUmbra)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>${puls}${dots}
     <circle class="sparkhl" cx="0" cy="0" r="6.5" fill="var(--ok)" stroke="var(--card)" stroke-width="2.4"/>${ticks}</svg></div>
     <details class="sparksum"><summary>Graficul în cuvinte</summary>${rezL.map(t=>`<p>${esc(t)}</p>`).join('')}</details>`;
@@ -8699,6 +8716,11 @@ function applyUpdate(){
    cu care omul a folosit ultima dată aplicația. La prima instalare nu se arată
    nimic: cine tocmai a intrat n-are ce compara. */
 const NOUTATI=[
+  {v:'v2.18', ce:[
+    'Cerul de pe Azi e acum luminos ziua: albastru cu nori la amiază, răsărit, apus și noapte abia seara. Bara de sus și cea a telefonului îl urmează.',
+    'Apa din grafic umple tot cardul, cu val, în culoarea glicemiei.',
+    'Culorile pe familii au plecat; în locul lor, același finisaj și același răspuns la atingere peste tot.'
+  ]},
   {v:'v2.17.1', ce:[
     'Poți nota o masă care urmează: +10, +15 sau +20 min, ori orice oră din următoarele 3 ore. Pe Azi vezi cât mai e până la ea.'
   ]},
