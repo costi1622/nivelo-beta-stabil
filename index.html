@@ -1288,12 +1288,15 @@ html[data-theme="dark"] .bkline button, html[data-theme="dark"] .ghidtrei .nr, h
   <path d="M256 180.409344 C 302.9248 236.71910400000002, 310.432768 270.50496, 310.432768 289.27488 A 54.432767999999996 54.432767999999996 0 0 1 201.567232 289.27488 C 201.567232 270.50496, 209.0752 236.71910400000002, 256 180.409344 Z" fill="url(#intPicG)"/>
   <path d="M227.84512 278.012928 q -5.6309759999999995 18.76992 1.876992 35.662848" fill="none" stroke="#0D5C61" stroke-opacity=".35" stroke-width="8.446463999999999" stroke-linecap="round"/></svg></div>
 <script>
+/* v2.16: în APK-ul de sine stătător (fără Chrome) pagina primește puntea `NiveloNativ`. În browser și
+   în APK-ul vechi ea lipsește, NATIV e null și totul merge exact ca înainte. */
+var NATIV=window.NiveloNativ||null;
 (function(){
-  try{ if((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true) document.documentElement.classList.add('instalata'); }catch(e){}
+  try{ if(NATIV || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true) document.documentElement.classList.add('instalata'); }catch(e){}
   var el=document.getElementById('intro'); if(!el) return;
   var vrea=false;
   try{
-    var inst=(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true;
+    var inst=!!NATIV || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true;
     var redus=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var scurt=/[?&]adauga=/.test(location.search) || /primeste=/.test(location.hash);
     var vazut=false; try{ vazut=sessionStorage.getItem('nivelo_intro')==='1'; sessionStorage.setItem('nivelo_intro','1'); }catch(e){}
@@ -1437,8 +1440,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <button class="mrow" onclick="shUpdate()"><span class="ico" aria-hidden="true" style="--mc:#3E9E6B"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.4 12a7.4 7.4 0 0 1-12.8 5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" opacity=".7"/><path d="M4.6 12a7.4 7.4 0 0 1 12.8-5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M18.6 3.4v4.4h-4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.4 20.6v-4.4h4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg></span><span>Adu versiunea nouă<small>Dacă tocmai a apărut o actualizare și încă nu a ajuns la tine</small></span></button>
       <button class="mrow" onclick="shDiag()"><span class="ico" aria-hidden="true" style="--mc:#6B7A85"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.6 4.8a5 5 0 0 1-6.6 6.4l-6.6 6.6a2 2 0 1 1-2.8-2.8l6.6-6.6a5 5 0 0 1 6.4-6.6l-3 3 .6 2.4 2.4.6z" fill="#fff"/><circle cx="5" cy="19" r=".9" fill="currentColor"/></svg></span><span>Diagnostic tehnic<small>Starea instalării, util dacă ceva nu merge</small></span></button>
     </div>
-    <p class="muted" style="padding:0 6px">Nivelo v2.15.2 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
-      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.15.2%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
+    <p class="muted" style="padding:0 6px">Nivelo v2.16.1 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
+      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.16.1%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
   </section>
 </main>
 
@@ -1527,7 +1530,7 @@ var PORNIT = false, ULTIMA_EROARE = null;
 })();
 
 /* ================= STOCARE ================= */
-const APP_VER='v2.15.2';
+const APP_VER='v2.16.1';
 /* Android citește manifestul — numele, iconița, scurtăturile — o singură dată, la
    instalare, și îl păstrează așa până la reinstalare. Codul se actualizează singur,
    configurarea nu. De aceea ținem minte când s-a schimbat ultima dată configurarea:
@@ -1607,6 +1610,24 @@ function evValid(e){
   return !!e && typeof e==='object' && typeof e.ts==='number' && !!e.type
       && !!EV_SCHEMA[e.type] && !!EV_SCHEMA[e.type](e);
 }
+/* ================= JURNALUL ÎN APK (v2.16) =================
+   Motorul web din aplicație trimite pe disc ultimele scrieri cu întârziere (secunde, uneori minute).
+   Dacă telefonul oprește aplicația exact atunci, s-ar pierde ultimele notări. De aceea fiecare
+   salvare reușită ajunge imediat și într-un fișier al aplicației, cu numărul ei de ordine. La
+   pornire, dacă fișierul e mai nou decât memoria paginii, el e jurnalul bun. */
+let DIN_FISIER=null;
+function natTine(txt){ if(NATIV) try{ NATIV.tineJurnal(readRev(), txt); }catch(e){} }
+function natAdu(){
+  if(!NATIV) return;
+  try{
+    const rev=+NATIV.revJurnal()||0; if(!(rev>readRev())) return;
+    const txt=NATIV.jurnal(), d=txt ? interpreteaza(txt) : null;
+    if(!d || !Array.isArray(d.events)) return;
+    if(undeStaJurnalul()==='ls') try{ localStorage.setItem(KEY, txt); localStorage.setItem(REV_KEY, String(rev)); return; }catch(e){}
+    DIN_FISIER={txt, rev};            // jurnal mare: intră în IndexedDB, la `adunaJurnalul`
+  }catch(e){}
+}
+natAdu();
 let S = load();
 /* Numărul de ordine rămâne pe telefon între porniri, deci la fiecare deschidere trebuie
    citit de acolo. Fără rândul ăsta, variabila pornea de la zero, nu se potrivea cu ce era
@@ -1976,7 +1997,7 @@ function save(){
     if(scade) try{ const v=localStorage.getItem(KEY); if(v) salveazaCopie('s'+Date.now(), v); }catch(e){}
     try{
       localStorage.setItem(KEY, txt); LS_NR++;
-      bumpRev();
+      bumpRev(); natTine(txt);
       if(SAVE_FAILED){ SAVE_FAILED=false; const el=$('savefail'); if(el) el.style.display='none'; }
       mirrorSoon();   // a doua copie locală, scrisă rar și fără să blocheze nimic
       if(typeof PORNIT!=='undefined' && PORNIT) backupAutoCurand(60e3);
@@ -2016,7 +2037,7 @@ function scrieIdb(txt, scade){
         try{ localStorage.removeItem(KEY); }catch(e){}
         try{ toast('Jurnalul a trecut într-un spațiu mai mare'); }catch(e){}
       }
-      bumpRev();
+      bumpRev(); natTine(x.txt);
       if(SAVE_FAILED){ SAVE_FAILED=false; const el=$('savefail'); if(el) el.style.display='none'; }
     }
     IDB_LUCREAZA=false;
@@ -2102,11 +2123,32 @@ async function ceaMaiBunaCopie(){
 /* ── Dosarul de pe telefon ── */
 const DOSAR_KEY='nivelo_dosar';           // {nume, ts, n, rev}: ultima scriere reușită
 let DOSAR_STARE='', AUTO_LUCREAZA=false, AUTO_T=null;   // '' | 'cere' (permisiunea) | 'eroare'
-const poateDosar=()=>typeof window.showDirectoryPicker==='function';
+const poateDosar=()=>!!NATIV || typeof window.showDirectoryPicker==='function';
+/* v2.16: ce cere pagina de la Android. Răspunsul vine mai târziu, după un număr. */
+const NAT_ASTEAPTA=new Map(); let NAT_NR=0;
+function natCere(op,a,b,c){ return new Promise((da,nu)=>{ const id=++NAT_NR; NAT_ASTEAPTA.set(id,{da,nu}); NATIV.cere(id, op, a||'', b||'', c||''); }); }
+window.nivRaspuns=id=>{
+  const x=NAT_ASTEAPTA.get(id); if(!x) return; NAT_ASTEAPTA.delete(id);
+  let r=null; try{ r=JSON.parse(NATIV.ia(id)); }catch(e){}
+  if(r && r.ok) x.da(r.v); else { const e=new Error(r && r.v || 'eroare'); if(r && r.v==='anulat') e.name='AbortError'; x.nu(e); }
+};
+/* Dosarul din APK, cu aceleași gesturi ca dosarul din browser: regulile de scriere, verificare și
+   curățenie de mai jos rămân unice pentru amândouă. */
+function dosarNativ(nume){ return {
+  name:nume,
+  async queryPermission(){ return NATIV.dosarPermis() ? 'granted' : 'prompt'; },
+  async requestPermission(){ if(typeof iesiPutin==='function') iesiPutin(); try{ this.name=await natCere('alegeDosar'); return 'granted'; }catch(e){ return 'denied'; } },
+  async getFileHandle(f){ let t=''; return {
+    async createWritable(){ return { async write(x){ t=x; }, async close(){ await natCere('scrie', f, t); } }; },
+    async getFile(){ return { text:()=>natCere('citeste', f) }; } }; },
+  async *keys(){ yield* await natCere('lista'); },
+  removeEntry:f=>natCere('sterge', f)
+}; }
+async function dosarCiteste(){ if(NATIV){ const n=NATIV.dosar(); return n ? dosarNativ(n) : null; } return copiiTx('readonly', st=>st('cfg').get('dosar')); }
 function dosarInfo(){ try{ return JSON.parse(localStorage.getItem(DOSAR_KEY))||null; }catch(e){ return null; } }
 const numeAuto=()=>'Nivelo_auto_'+(fold(S.settings.name).replace(/[^a-z0-9]+/g,'')||'profil')+'_';
 async function scrieInDosar(gest){
-  let d=null; try{ d=await copiiTx('readonly', st=>st('cfg').get('dosar')); }catch(e){}
+  let d=null; try{ d=await dosarCiteste(); }catch(e){}
   if(!d || !S.events.length) return false;
   try{
     let p=await d.queryPermission({mode:'readwrite'});
@@ -2145,19 +2187,29 @@ async function backupAuto(){
 let AUTO_REV=-1;
 async function alegeDosar(){
   if(typeof iesiPutin==='function') iesiPutin();
-  let d; try{ d=await window.showDirectoryPicker({id:'nivelo', mode:'readwrite', startIn:'documents'}); }catch(e){ if(e && e.name!=='AbortError') toast('Dosarul nu a putut fi deschis'); return; }
-  try{ await copiiTx('readwrite', st=>st('cfg').put(d,'dosar')); }catch(e){ toast('Dosarul nu a putut fi ținut minte'); return; }
+  let d; try{ d=NATIV ? dosarNativ(await natCere('alegeDosar')) : await window.showDirectoryPicker({id:'nivelo', mode:'readwrite', startIn:'documents'}); }catch(e){ if(e && e.name!=='AbortError') toast('Dosarul nu a putut fi deschis'); return; }
+  if(!NATIV) try{ await copiiTx('readwrite', st=>st('cfg').put(d,'dosar')); }catch(e){ toast('Dosarul nu a putut fi ținut minte'); return; }
   const ok=await scrieInDosar(true);
   renderBkLine(); renderMore(); shCopii();
   if(ok) toast('Backup automat pornit', true);
   else shAlert('Nu am reușit să scriu în „'+d.name+'”. Alege alt dosar, de exemplu unul nou, „Nivelo”, în Documente.', {ic:'⚠️', title:'Dosarul nu poate fi folosit'});
 }
-async function opresteDosar(){ try{ await copiiTx('readwrite', st=>st('cfg').delete('dosar')); localStorage.removeItem(DOSAR_KEY); }catch(e){} DOSAR_STARE=''; renderBkLine(); renderMore(); shCopii(); }
+async function opresteDosar(){ try{ if(NATIV) NATIV.dosarUita(); else await copiiTx('readwrite', st=>st('cfg').delete('dosar')); localStorage.removeItem(DOSAR_KEY); }catch(e){} DOSAR_STARE=''; renderBkLine(); renderMore(); shCopii(); }
 async function dosarAcum(){ const ok=await scrieInDosar(true); renderBkLine(); renderMore(); toast(ok?'Copie scrisă și verificată':'Copia nu s-a putut scrie', ok); if($('copiibody')) shCopii(); }
+/* v2.16.1: Chrome pe Android uită permisiunea pentru dosar când aplicația e închisă complet, oricâte
+   „Permite” ar fi primit. Nu e o oprire și nu se poate ocoli din pagină, deci nu mai e anunțată ca atare:
+   copia de azi e scrisă → nimic de spus; lipsește → o singură atingere pe zi; mai veche de 3 zile → avertisment.
+   În APK permisiunea se păstrează, deci acolo lipsa ei chiar înseamnă că s-a pierdut. */
+function dosarMesaj(){                // '' | 'azi' | 'vechi' | 'cere' | 'eroare'
+  const i=dosarInfo(); if(!i || !DOSAR_STARE) return '';
+  if(DOSAR_STARE!=='cere' || NATIV) return DOSAR_STARE;
+  if(dKey(i.ts)===dKey(Date.now())) return '';
+  return Date.now()-i.ts<3*864e5 ? 'azi' : 'vechi';
+}
 function autoText(){
-  const i=dosarInfo();
-  if(DOSAR_STARE==='cere') return 'Așteaptă permisiunea ta pentru dosar';
-  if(DOSAR_STARE==='eroare') return 'Dosarul nu mai poate fi scris';
+  const i=dosarInfo(), m=dosarMesaj();
+  if(m==='cere') return 'Așteaptă permisiunea ta pentru dosar';
+  if(m==='eroare') return 'Dosarul nu mai poate fi scris';
   if(i) return 'Dosar „'+i.nume+'” · '+candText(i.ts);
   return poateDosar() ? 'Copii zilnice în aplicație. Alege și un dosar.' : 'Copii zilnice în aplicație';
 }
@@ -2168,10 +2220,11 @@ async function shCopii(){
   const kb=x=>x<1048576?Math.max(1,Math.round(x/1024))+' KB':fmtN(x/1048576)+' MB';
   const rand=m=>`<div class="copie"><span><b>${esc(dNice(m.ts).replace(/^\S+, /,''))}, ${tHM(m.ts)}</b><small>${nUnit(m.n,'intrări','o intrare')} · ${kb(m.marime)}${m.id[0]==='s'?' · înainte de o scădere bruscă':''}</small></span><button class="chip" onclick="puneCopia('${m.id}')">Pune la loc</button></div>`;
   el.innerHTML=`<div class="card copcard"><b>1 · Dosar pe telefon</b>
-      ${i?`<p>${DOSAR_STARE==='cere'?'Telefonul cere din nou permisiunea pentru dosarul':DOSAR_STARE==='eroare'?'Nu mai pot scrie în dosarul':'Scriu zilnic în dosarul'} <b>„${esc(i.nume)}”</b>. Ultima copie: ${candText(i.ts)}, ${nUnit(i.n,'intrări','o intrare')}, verificată.</p>
-        <button class="btn btn-p" onclick="dosarAcum()">${DOSAR_STARE==='cere'?'Dă permisiunea':'Scrie o copie acum'}</button>
+      ${i?`<p>${dosarMesaj()==='cere'?'Telefonul cere din nou permisiunea pentru dosarul':dosarMesaj()==='eroare'?'Nu mai pot scrie în dosarul':NATIV?'Scriu zilnic în dosarul':'Scriu în dosarul'} <b>„${esc(i.nume)}”</b>. Ultima copie: ${candText(i.ts)}, ${nUnit(i.n,'intrări','o intrare')}, verificată.</p>
+        ${NATIV?'':'<p class="muted">Chrome uită permisiunea când închizi aplicația complet. De aceea, o dată pe zi, copia din dosar are nevoie de o atingere pe Azi. Copiile din aplicație, de mai jos, se fac singure.</p>'}
+        <button class="btn btn-p" onclick="dosarAcum()">${dosarMesaj()==='cere'?'Dă permisiunea':'Scrie o copie acum'}</button>
         <div class="rowflex"><button class="btn btn-g" onclick="alegeDosar()">Alt dosar</button><button class="btn btn-g" onclick="opresteDosar()">Oprește</button></div>`
-      :poateDosar()?`<p>Alegi o singură dată un dosar, iar aplicația scrie acolo singură, în fiecare zi în care o deschizi. Fișierele rămân și dacă dezinstalezi aplicația sau ștergi datele Chrome.</p>
+      :poateDosar()?`<p>Alegi o singură dată un dosar, iar aplicația scrie acolo singură, în fiecare zi în care o deschizi. Fișierele rămân și dacă dezinstalezi aplicația sau ștergi datele ${NATIV?'ei':'Chrome'}.</p>
         <button class="btn btn-p" onclick="alegeDosar()">Alege dosarul</button><p class="muted">Fă unul nou, „Nivelo”, în Documente. Direct în Descărcări telefonul nu dă voie.</p>`
       :'<p>Telefonul acesta nu lasă aplicația să scrie singură într-un dosar. Rămân copiile din aplicație și „Backup acum”.</p>'}
     </div>
@@ -2679,6 +2732,22 @@ function culoareBara(){
   const m=document.querySelector('meta[name="theme-color"]'); if(!m || !m.setAttribute) return;
   const intunecat=document.documentElement.dataset.theme==='dark';
   m.setAttribute('content', !intunecat ? '#12242E' : anySheet() ? '#0E1B23' : '#0A141A');
+  if(NATIV) bareNative();
+}
+/* v2.16: în APK, și bara de jos a telefonului continuă culoarea ecranului (bara de taburi sau fereastra
+   deschisă). Cât se vede desenul de pornire, barele rămân în culoarea lui. */
+let BARE_T=null, BARE_ULT='';
+function bareNative(){
+  clearTimeout(BARE_T);
+  const i=document.getElementById('intro');
+  if(i && !i.hidden && !i.classList.contains('pleaca')){ BARE_T=setTimeout(bareNative, 60); return; }
+  try{
+    // culoarea se citește din temă, nu de pe ecran: acolo poate fi la jumătatea trecerii dintre teme
+    let jos=getComputedStyle(document.documentElement).getPropertyValue('--card').trim(); const sus=document.querySelector('meta[name="theme-color"]').getAttribute('content');
+    if(/^#[0-9a-f]{3}$/i.test(jos)) jos='#'+jos[1]+jos[1]+jos[2]+jos[2]+jos[3]+jos[3];
+    if(!/^#[0-9a-f]{6}$/i.test(jos) || BARE_ULT===sus+jos) return;
+    BARE_ULT=sus+jos; NATIV.bare(sus, jos, document.documentElement.dataset.theme!=='dark');
+  }catch(e){}
 }
 function syncLock(){
   culoareBara();
@@ -5239,7 +5308,13 @@ function pachetAliment(f){
     return o; }
   return {k:'a', n:f.name, m:f.mode==='portie'?1:0, v:f.val};
 }
-function linkAliment(f){ return location.origin+location.pathname+'#primeste='+b64uCod(JSON.stringify(pachetAliment(f))); }
+/* v2.16: de pe site și din APK, linkul trece prin primeste.html: cu APK-ul instalat se deschide direct
+   în aplicație, altfel pagina duce la Nivelo ca până acum. */
+function adresaLink(){
+  if(NATIV) return NATIV.site()+'primeste.html';
+  return location.origin+(/\.github\.io$/.test(location.hostname) ? location.pathname.replace(/[^\/]*$/,'')+'primeste.html' : location.pathname);
+}
+function linkAliment(f){ return adresaLink()+'#primeste='+b64uCod(JSON.stringify(pachetAliment(f))); }
 /* din textul primit (link întreg, sau doar bucata de după „primeste=") → datele, sau {err} */
 function despacheteaza(text){
   const m=String(text||'').match(/primeste=([A-Za-z0-9_-]+)/);
@@ -5303,7 +5378,7 @@ function shTrimite(fid){
   const f=S.foods.find(x=>x.id===fid); if(!f) return;
   const url=linkAliment(f);
   let qr=null; if(url.length<=QR_MAX){ try{ qr=qrSvg(url); }catch(e){ qr=null; } }
-  const unde=location.host+location.pathname.replace(/\/index\.html$/,'/');
+  const unde=NATIV ? NATIV.site().replace(/^https:\/\//,'') : location.host+location.pathname.replace(/\/index\.html$/,'/');
   openSheet2(`${antetInfo('foods', f.reteta?'Trimite rețeta':'Trimite alimentul')}
     <p class="muted" style="margin:-4px 0 12px"><b>${esc(f.name)}</b> · ${fmtHC(f.val)} HC ${f.mode==='per100'?'la 100 g':'pe porție'}</p>
     ${qr?`<div class="qrcutie">${qr.svg}</div>
@@ -5317,6 +5392,7 @@ function shTrimite(fid){
 async function trimiteLink(fid){
   const f=S.foods.find(x=>x.id===fid); if(!f) return;
   const url=linkAliment(f), text=(f.reteta?'Rețetă':'Aliment')+' din Nivelo: '+f.name;
+  if(NATIV){ iesiPutin(); try{ await natCere('trimite', text, text+'\n'+url); }catch(e){ NATIV.copiaza(url); toast('Linkul e copiat. Lipește-l în WhatsApp sau e-mail.'); } return; }
   try{ if(navigator.share){ await navigator.share({title:text, text, url}); return; } }catch(e){ if(e && e.name==='AbortError') return; }
   try{ if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(url); toast('Linkul e copiat. Lipește-l în WhatsApp sau e-mail.'); return; } }catch(e){}
   shAlert(url, {ic:'📄', title:'Copiază linkul'});
@@ -6108,6 +6184,14 @@ function stamp(){ const d=new Date();
    true = sigur salvat · false = utilizatorul a anulat · 'unknown' = browserul nu ne spune */
 async function downloadOrShare(name, mime, content){
   if(typeof iesiPutin==='function') iesiPutin();
+  if(NATIV){
+    try{
+      let c;
+      if(typeof content==='string') c='txt,'+content;
+      else{ const b=new Uint8Array(await new Blob([content]).arrayBuffer()); let s=''; for(let i=0;i<b.length;i+=32768) s+=String.fromCharCode.apply(null, b.subarray(i,i+32768)); c='b64,'+btoa(s); }
+      await natCere('salveaza', name, mime.split(';')[0], c); return true;
+    }catch(e){ if(e.name!=='AbortError') toast('Fișierul nu s-a putut salva'); return false; }
+  }
   // 1. Selector de fișier: alegi tu unde salvezi ȘI aplicația află dacă ai anulat.
   if(window.showSaveFilePicker){
     try{
@@ -6144,7 +6228,7 @@ function plainDownload(blob,name){
    aplicația rulează într-o filă, nu instalată pe ecranul principal. */
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent||'');
 const isInstalled=()=>{
-  try{ return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true; }
+  try{ return !!NATIV || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true; }
   catch(e){ return false; }
 };
 let PERSIST_OK=null;
@@ -6471,8 +6555,8 @@ function importFile(inp){
   rd.onerror=()=>shAlert('Încearcă din nou sau alege alt fișier.', {ic:'⚠️', title:'Fișierul nu a putut fi citit'});
   rd.onload=()=>{
     const txt=String(rd.result||'');
-    const isJson=f.name.toLowerCase().endsWith('.json');
     const isCsv=f.name.toLowerCase().endsWith('.csv');
+    const isJson=f.name.toLowerCase().endsWith('.json') || (!!NATIV && !isCsv && /^\s*\{/.test(txt));   // Drive poate da fișierul fără terminație
     if(!isJson && !isCsv){
       shAlert('Nivelo acceptă doar:\n• backup .json (creat din „Backup acum")\n• tabel .csv (creat din „Export")', {ic:'📄', title:'Tip de fișier nerecunoscut'});
       return;
@@ -7225,6 +7309,7 @@ function doReport(days, detailed){
   $('report').innerHTML=`<table class="rsheet"><thead><tr><td class="rhead">${capPagina}</td></tr></thead>`
     +`<tbody><tr><td>${REP2}</td></tr></tbody></table>`;
   closeSheet();
+  if(NATIV){ iesiPutin(); NATIV.tipareste('Nivelo_raport_'+dKey(Date.now())); return; }
   window.print();
 }
 function shDelDay(){
@@ -7369,11 +7454,12 @@ window.addEventListener('resize', masoaraTopbar);
 window.addEventListener('orientationchange', masoaraTopbar);
 function applyTheme(){
   const pref=S.settings.theme||'auto';
-  const dark = pref==='dark' || (pref==='auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const dark = pref==='dark' || (pref==='auto' && (NATIV ? NATIV.intunecat() : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
   document.documentElement.dataset.theme = dark?'dark':'light';
   culoareBara();
 }
-if(window.matchMedia){ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if((S.settings.theme||'auto')==='auto') applyTheme(); }); }
+window.nivTema=()=>{ if((S.settings.theme||'auto')==='auto') applyTheme(); };
+if(!NATIV && window.matchMedia){ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if((S.settings.theme||'auto')==='auto') applyTheme(); }); }
 function okSettings(first){
   const s=S.settings;
   const jos=parseInt(val('slow'))||70, sus=parseInt(val('shigh'))||180;
@@ -7484,7 +7570,7 @@ function shImportOffer(){
    (DIAG_TEXT) nu se schimbă: se construiește tot din R, în ordinea lui. */
 const DIAG_GRUPE=[
   ['Aplicația', ['Versiune','Versiune în cache','Adresă','Instalată pe ecran','Configurare (scurtături, iconițe)','Service worker','Manifest','Iconițe','Ultima eroare']],
-  ['Spațiul', ['Jurnalul (limita care contează)','Copia de siguranță și cache-ul','Intrări în jurnal']],
+  ['Spațiul', ['Jurnalul în fișierul aplicației','Jurnalul (limita care contează)','Copia de siguranță și cache-ul','Intrări în jurnal']],
   ['Telefonul', ['Dispozitiv','Conexiune securizată','Trimitere fișiere','Stocare persistentă','Backup automat']]];
 const DIAG_SEMN={ok:'<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   rau:'<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v9" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="12" cy="19.2" r="2" fill="currentColor"/></svg>'};
@@ -7492,7 +7578,7 @@ function diagValoare(k,v,ok,x){
   x=x||{};
   let h;
   if(k==='Adresă'){
-    const unde = /beta/i.test(location.pathname) ? 'beta' : /github\.io$/i.test(location.hostname) ? 'stabil' : '';
+    const unde = NATIV ? '' : /beta/i.test(location.pathname) ? 'beta' : /github\.io$/i.test(location.hostname) ? 'stabil' : '';
     h=(unde?`<span class="dgloc">${unde}</span>`:'')+`<span class="dgadr">${esc(v)}</span>`;
   } else {
     const t=esc(x.afis||v);
@@ -7643,6 +7729,12 @@ function shUpdate(){
       {title:'Ești offline', ic:'📶'});
     return;
   }
+  if(NATIV){
+    toast('Caut o versiune nouă…');
+    natCauta().then(ok=>{ if(!ok) shAlert('Nu am putut verifica acum. Încearcă din nou peste câteva minute.', {title:'Versiunea nouă', ic:'📶'});
+      else if(VERSIUNE_GATA){ closeSheet(); natAplica(); } else toast('Ai deja cea mai nouă versiune', true); });
+    return;
+  }
   shConfirm('Șterg copia locală a aplicației și o iau din nou de pe internet, apoi Nivelo se redeschide singură.<br><br><b>Jurnalul tău nu se atinge.</b> Se înlocuiește doar codul aplicației, nu datele.',
     doUpdate, {title:'Adu versiunea nouă', confirmLabel:'Adu versiunea nouă'});
 }
@@ -7666,11 +7758,29 @@ async function doUpdate(){
   }catch(e){}
   location.reload();
 }
+async function diagNativ(R){
+  const mb=v=>fmtN(v/1048576)+' MB', sp=spatiuJurnal(), rev=readRev(), rf=+NATIV.revJurnal()||0;
+  R.push(['Aplicația Android', NATIV.aplicatie()+' · fără Chrome', null]);
+  R.push(['Versiunea nouă', VERSIUNE_GATA?'pregătită, se aplică la ieșire':'nicio versiune în așteptare', null]);
+  R.push(['Backup automat', autoText(), /cere|eroare|vechi/.test(dosarMesaj())?false:null]);
+  R.push(['Jurnalul în fișierul aplicației', rf===rev?'la zi':rf?'nu e la zi':'se scrie la prima notare', rf ? rf===rev : null]);
+  R.push(['Jurnalul (limita care contează)', !sp?'necunoscut':sp.mutat?'mutat într-un spațiu mai mare (IndexedDB)':mb(sp.folosit)+' din '+mb(sp.limita)+' · '+Math.round(sp.pct*100)+'%', sp?(sp.mutat||sp.pct<0.8):null, {bara:sp && !sp.mutat ? sp.pct : null}]);
+  R.push(['Intrări în jurnal', String(S.events.length), null, {afis:S.events.length.toLocaleString('ro-RO')}]);
+  R.push(['Dispozitiv', await deviceLabel(), null]);
+  if(ULTIMA_EROARE) R.push(['Ultima eroare', ULTIMA_EROARE.text.slice(0,140)+' · '+tHM(ULTIMA_EROARE.cand), false]);
+  const el=$('diagbody');
+  if(el) el.innerHTML=diagVedere(R)
+    +'<button class="btn btn-p" style="margin-top:12px" onclick="shVerificaCifrele()">Verifică cifrele din Statistici</button>'
+    +'<button class="btn btn-g" style="margin-top:8px" onclick="copyDiag()">Copiază raportul</button>'
+    +'<button class="btn btn-g" style="margin-top:8px" onclick="shUpdate()">Adu versiunea nouă</button>';
+  DIAG_TEXT = R.map(r=>r[0]+': '+r[1]).join('\n');
+}
 async function shDiag(){
   openSheet(`${antetInfo('diag', 'Diagnostic tehnic')}<div id="diagbody"><p class="muted">Se verifică…</p></div>
     <button class="btn btn-g" style="margin-top:14px" onclick="closeSheet()">Închide</button>`);
   const R=[];
   R.push(['Versiune', APP_VER, null]);
+  if(NATIV) return diagNativ(R);
   R.push(['Adresă', location.origin+location.pathname, null]);
   R.push(['Conexiune securizată', location.protocol==='https:'?'da':'NU', location.protocol==='https:']);
   R.push(['Instalată pe ecran', isInstalled()?'da':'nu (rulează în browser)', null]);
@@ -7720,7 +7830,7 @@ async function shDiag(){
   }catch(e){ mf='eroare: '+e.name; }
   R.push(['Manifest', mf, mfOk]);
   R.push(['Iconițe', ic, icOk]);
-  R.push(['Backup automat', autoText(), DOSAR_STARE?false:null]);
+  R.push(['Backup automat', autoText(), /cere|eroare|vechi/.test(dosarMesaj())?false:null]);
   R.push(['Stocare persistentă', PERSIST_OK===true?'da':PERSIST_OK===false?'nu (browserul poate șterge datele)':'necunoscut', PERSIST_OK]);
 
   // versiunea din service worker: dacă nu coincide cu a aplicației, a rămas cod vechi în cache
@@ -7777,6 +7887,7 @@ async function shDiag(){
 let DIAG_TEXT='';
 async function copyDiag(){
   const t='Nivelo — diagnostic\n'+DIAG_TEXT;
+  if(NATIV){ NATIV.copiaza(t); toast('Raport copiat'); return; }
   try{
     if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(t); toast('Raport copiat'); return; }
     throw 0;
@@ -8113,7 +8224,7 @@ function shPrivacy(){
     <p style="margin-top:10px">Nivelo <b>nu trimite nicio informație</b> către niciun server, autor sau terț. Nu există conturi, nu există urmărire, nu există publicitate. Funcționează complet offline.</p>
     <p style="margin-top:10px">Ca să nu-ți pierzi jurnalul dacă memoria principală se strică, aplicația ține pe același telefon și <b>o a doua copie</b> a datelor. Nu pleacă nicăieri, dar e bine să știi că există: o poți vedea și șterge din <b>Datele mele pe acest telefon</b>. Mai ține și copii pe zile, iar dacă alegi un dosar, scrie și acolo câte un fișier; le vezi în <b>Mai mult → Backup automat</b>.</p>
     <p style="margin-top:10px">Backupurile (fișierele .json/.csv) și rapoartele pentru medic sunt generate local și partajate <b>doar de tine</b>, unde alegi tu (ex. Google Drive). Ai control complet asupra lor.</p>
-    <p style="margin-top:10px">Jurnalul stă în memoria Chrome de pe telefon. Dacă ștergi datele Chrome, informațiile se pierd, de aceea backupul periodic e recomandat.</p>
+    <p style="margin-top:10px">${NATIV?'Jurnalul stă în spațiul propriu al aplicației Nivelo. Dacă dezinstalezi aplicația sau îi ștergi datele, informațiile se pierd':'Jurnalul stă în memoria Chrome de pe telefon. Dacă ștergi datele Chrome, informațiile se pierd'}, de aceea backupul periodic e recomandat.</p>
     <p style="margin-top:10px"><a href="privacy.html" onclick="event.preventDefault();shPolitica()" style="color:var(--petrol);font-weight:700">Citește politica de confidențialitate completă →</a></p>
     <button class="btn btn-g" onclick="shLocalData()">Datele mele pe acest telefon</button>
     <button class="btn btn-g" onclick="closeSheet()">Închide</button>`);
@@ -8153,7 +8264,7 @@ async function shLocalData(){
       <button class="btn btn-g" style="margin-top:8px" onclick="undoRestore()">Pune jurnalul acesta înapoi</button>
       <button class="btn btn-g" onclick="wipePrev()">Șterge copia</button>
     </div>`:''}
-    <p class="muted" style="margin-top:10px">Nimic din ce e aici nu părăsește telefonul. Ca să ștergi absolut tot, șterge datele aplicației Nivelo din Chrome (Setări → Setările site-urilor); dezinstalarea singură poate să nu ajungă.</p>`;
+    <p class="muted" style="margin-top:10px">Nimic din ce e aici nu părăsește telefonul. Ca să ștergi absolut tot, ${NATIV?'dezinstalează aplicația sau șterge-i datele din setările telefonului. Fișierele din dosarul de backup rămân.':'șterge datele aplicației Nivelo din Chrome (Setări → Setările site-urilor); dezinstalarea singură poate să nu ajungă.'}</p>`;
 }
 function wipePrev(){
   shConfirm('Ștergi copia jurnalului dinainte de restaurare? După asta nu mai poți reveni la ea.',
@@ -8210,7 +8321,12 @@ function renderBkLine(){
   if(S.events.length<=3){ el.innerHTML=''; return; }   // jurnal aproape gol: nu deranjăm
   /* Bannerul de sus spune deja același lucru, mai apăsat și cu buton. Linia de jos rămâne
      pentru starea liniștită — „ești la zi" — care altfel n-ar fi scrisă nicăieri. */
-  if(DOSAR_STARE && dosarInfo()){
+  const dm=dosarMesaj();
+  if(dm==='azi' || dm==='vechi'){
+    el.innerHTML=`<div class="bkline ${dm==='vechi'?'warn':''}"><span class="dot" aria-hidden="true"><i></i></span><span class="txt"><b>${dm==='vechi'?'Copia din dosar a rămas în urmă':'Copia de azi în dosar'}</b><small>Ultima: ${candText(dosarInfo().ts)}. O atingere și e gata.</small></span><button onclick="dosarAcum()">Scrie copia</button></div>`;
+    return;
+  }
+  if(dm){
     el.innerHTML=`<div class="bkline warn"><span class="dot" aria-hidden="true"><i></i></span><span class="txt"><b>Backupul automat s-a oprit</b><small>${DOSAR_STARE==='cere'?'Telefonul cere din nou permisiunea.':'Dosarul nu mai poate fi scris.'}</small></span><button onclick="${DOSAR_STARE==='cere'?'dosarAcum()':'shCopii()'}">${DOSAR_STARE==='cere'?'Permite':'Vezi'}</button></div>`;
     return;
   }
@@ -8321,6 +8437,13 @@ setTimeout(()=>document.documentElement.classList.add('gata'), 350);
 
 async function adunaJurnalul(){
   if(RAW_AVARIAT && await idbSave(RAW_AVARIAT, IDB_AVARIAT)) SCRIERE_BLOCATA=false;   // originalul e în siguranță
+  if(DIN_FISIER){
+    const f=DIN_FISIER; DIN_FISIER=null;
+    if(await idbSave(f.txt, IDB_JURNAL)) try{
+      localStorage.setItem(UNDE_KEY,'idb'); localStorage.setItem(REV_KEY, String(f.rev)); localStorage.removeItem(KEY);
+      MY_REV=f.rev; JURNAL_IN_IDB=true; LOAD_PROBLEM=null; SCRIERE_BLOCATA=false;
+    }catch(e){}
+  }
   if(JURNAL_IN_IDB){
     let raw, stie=false;
     for(let k=0;k<4 && !stie;k++){
@@ -8347,6 +8470,14 @@ async function adunaJurnalul(){
    fereastra potrivită. Se aplică doar la o pornire configurată: dacă e prima
    dată, sau dacă datele nu s-au putut citi, acele ecrane au prioritate.
    Adresa e curățată imediat, ca o reîncărcare să nu redeschidă fereastra. */
+window.nivIntrare=x=>{
+  if(x[0]==='#'){ try{ history.replaceState(history.state,'',location.pathname+x); }catch(e){} verificaLinkPrimit(); return; }
+  if(!S.settings.accepted || !S.settings.name) return;
+  const m=/adauga=(glicemie|masa|insulina)/.exec(x), f=m && window[{glicemie:'shGluc', masa:'shMeal', insulina:'shIns'}[m[1]]];
+  if(!f) return;
+  if(anySheet()){ if($('veil2').classList.contains('on')) closeSheet2(); closeSheet(); }
+  setTimeout(f, 350);
+};
 function openShortcut(){
   let what=null;
   try{ what=new URLSearchParams(location.search).get('adauga'); }catch(e){}
@@ -8363,8 +8494,15 @@ function openShortcut(){
    întâmplare. Pentru un jurnal de sănătate asta contează: o reparație la
    pierderea de date nu are cum să ajute pe cine nu știe că există. */
 let ULTIMA_CAUTARE=0;
+/* v2.16: în APK, versiunea nouă o aduce și o verifică Android; pagina doar o cere și o aplică. */
+async function natCauta(){
+  if(!VERSIUNE_GATA) try{ if(await natCere('versiune')){ VERSIUNE_GATA=true; showUpdateBar(); } }catch(e){ return false; }
+  return true;
+}
+function natAplica(){ if(NATIV.aplica()) location.reload(); }
 function cautaActualizare(){
   try{
+    if(NATIV){ if(navigator.onLine===false || Date.now()-ULTIMA_CAUTARE<5*60e3) return; ULTIMA_CAUTARE=Date.now(); natCauta(); return; }
     if(!('serviceWorker' in navigator) || location.protocol!=='https:' || navigator.onLine===false) return;
     if(Date.now()-ULTIMA_CAUTARE<5*60e3) return;
     ULTIMA_CAUTARE=Date.now();
@@ -8381,6 +8519,7 @@ async function actualizareTacuta(){
   try{
     const liber=()=>document.hidden && VERSIUNE_GATA && !IN_ALTA_PARTE && !AUTO_LUCREAZA && !IDB_LUCREAZA && !anySheet() && !(S.settings && !S.settings.accepted);
     if(!liber()) return;
+    if(NATIV){ natAplica(); return; }
     const intreaga=await caches.match('./index.html');
     if(intreaga && liber()) location.reload();
   }catch(e){}
@@ -8409,6 +8548,7 @@ function showUpdateBar(){
    Offline rămâne reîncărcarea simplă: acolo ștergerea cache-ului ar lăsa aplicația
    fără nimic de încărcat. */
 function applyUpdate(){
+  if(NATIV){ natAplica(); return; }
   if(!navigator.onLine){ try{ location.reload(); }catch(e){} return; }
   /* v2.14: dacă versiunea nouă e deja întreagă pe telefon, ajunge o repornire. `doUpdate` șterge
      toate copiile, inclusiv pe cea nouă, și depinde de rețea în secunda aceea. */
@@ -8421,6 +8561,13 @@ function applyUpdate(){
    cu care omul a folosit ultima dată aplicația. La prima instalare nu se arată
    nimic: cine tocmai a intrat n-are ce compara. */
 const NOUTATI=[
+  {v:'v2.16.1', ce:[
+    'Backupul în dosar nu mai apare „oprit” la fiecare deschidere. Chrome uită permisiunea când închizi aplicația complet, așa că Nivelo îți cere cel mult o atingere pe zi, doar dacă lipsește copia de azi.'
+  ]},
+  {v:'v2.16', ce:[
+    'Nivelo există acum și ca aplicație Android de sine stătătoare, fără Chrome, cu jurnalul în spațiul ei propriu. Se instalează lângă cea veche.',
+    'În aplicația nouă, fiecare notare ajunge imediat și într-un fișier separat, iar versiunile noi se aduc și se verifică singure.'
+  ]},
   {v:'v2.15.2', ce:[
     'Dimineața, Azi arată ziua de azi și când aplicația a rămas deschisă peste noapte.',
     'O masă începută nu se mai pierde dacă închizi fereastra din greșeală. Un aliment nou creat din masă nu mai schimbă ora și nota.',
@@ -8999,7 +9146,11 @@ else if(!S.settings.accepted){
 }
 else if(!S.settings.name) shSettings(true);
 else openShortcut();   // ținere apăsată pe iconiță → direct în fereastra cerută
-if('serviceWorker' in navigator && location.protocol==='https:'){
+if(NATIV){
+  setTimeout(cautaActualizare, 4000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) cautaActualizare(); });
+  setInterval(cautaActualizare, 30*60e3);
+} else if('serviceWorker' in navigator && location.protocol==='https:'){
   navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).then(reg=>{
     reg.addEventListener('updatefound', ()=>{
       const nou=reg.installing;
@@ -9025,6 +9176,10 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   const aveaControler=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(aveaControler){ VERSIUNE_GATA=true; showUpdateBar(); } });
 }
+if(NATIV) try{
+  NATIV.pornit();
+  if(S.events.length && !LOAD_PROBLEM && !SCRIERE_BLOCATA && +NATIV.revJurnal()!==readRev()) natTine(JSON.stringify(codeaza(S)));   // fișierul rămas în urmă se aduce la zi
+}catch(e){}
 PORNIT = true;   // de aici încolo, o eroare nu mai ia ecranul în primire
 momentBara(); setInterval(()=>{ momentBara(); ziNoua(); }, 60000);
 window.addEventListener('pageshow', ziNoua);
