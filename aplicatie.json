@@ -1,8 +1,8 @@
 {
- "versiune": "v2.19",
+ "versiune": "v2.19.1",
  "fisiere": {
-  "index.html": "84e266ab516d87807454963ac0b03db1e7cbc9facbd1a1124e3e4fc879717bb1",
-  "privacy.html": "ae039af81ca6e0952b2909f006f4c086744c92452a65d53523a5d2a6265ceaa1",
+  "index.html": "672a5894d816c185cad0c47f1c4ffd78819c7d9c33cae19ecc50c9b5dca36ad9",
+  "privacy.html": "a16c8e9eb7959236bc8e46b30a0db5ae8c2258ce04b1f3755ed5491c1793e3ca",
   "manifest.webmanifest": "f2e37575da2bac03708d699c857236951c55463808eb9624eee673ddf6d8f7a6",
   "icon2-192.png": "c6693f68ca2e1a61d9214dce5f122f979916da3c27571e3dea0e8802325fe34d",
   "icon2-512.png": "9415379e0cf196911a4ccf1848d91e2b8862ee3e7aa63736e1bbf8466f246f4b",

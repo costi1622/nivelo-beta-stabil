@@ -1579,8 +1579,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <button class="mrow" onclick="shUpdate()"><span class="ico" aria-hidden="true" style="--mc:#3E9E6B"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.4 12a7.4 7.4 0 0 1-12.8 5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" opacity=".7"/><path d="M4.6 12a7.4 7.4 0 0 1 12.8-5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M18.6 3.4v4.4h-4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.4 20.6v-4.4h4.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg></span><span>Adu versiunea nouă<small>Dacă tocmai a apărut o actualizare și încă nu a ajuns la tine</small></span></button>
       <button class="mrow" onclick="shDiag()"><span class="ico" aria-hidden="true" style="--mc:#6B7A85"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M19.6 4.8a5 5 0 0 1-6.6 6.4l-6.6 6.6a2 2 0 1 1-2.8-2.8l6.6-6.6a5 5 0 0 1 6.4-6.6l-3 3 .6 2.4 2.4.6z" fill="#fff"/><circle cx="5" cy="19" r=".9" fill="currentColor"/></svg></span><span>Diagnostic tehnic<small>Starea instalării, util dacă ceva nu merge</small></span></button>
     </div>
-    <p class="muted" style="padding:0 6px">Nivelo v2.19 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
-      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.19%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
+    <p class="muted" style="padding:0 6px">Nivelo v2.19.1 · Jurnal personal. Nu este un dispozitiv medical și nu oferă sfaturi medicale.<br>
+      <span style="font-size:calc(12px*var(--fs))">© 2026 Constantin Enache <span style="white-space:nowrap">· <a href="mailto:hello.nivelo@gmail.com?subject=Nivelo%20v2.19.1%20%E2%80%94%20" style="color:var(--petrol)">hello.nivelo@gmail.com</a></span></span></p>
   </section>
 </main>
 
@@ -1669,7 +1669,7 @@ var PORNIT = false, ULTIMA_EROARE = null;
 })();
 
 /* ================= STOCARE ================= */
-const APP_VER='v2.19';
+const APP_VER='v2.19.1';
 /* Android citește manifestul — numele, iconița, scurtăturile — o singură dată, la
    instalare, și îl păstrează așa până la reinstalare. Codul se actualizează singur,
    configurarea nu. De aceea ținem minte când s-a schimbat ultima dată configurarea:
@@ -7682,7 +7682,7 @@ function shConsent(){
   $('sheet').innerHTML=`<div class="desprehero"><img src="icon2-192.png" alt="" width="64" height="64"><div><b>Nive<span>lo</span></b><span class="muted">Jurnal personal de diabet</span></div></div><h3>Bine ai venit la Nivelo</h3>
     <p><b>Nivelo e un jurnal personal de diabet.</b> Notezi tu glicemiile, mesele și insulina, iar aplicația le organizează, îți arată tendințele și îți face rezumate pentru medic.</p>
     <p style="margin-top:10px">Pe scurt, ca să fim în siguranță: <b>nu e un dispozitiv medical</b>, nu dă sfaturi și nu calculează doze. Deciziile de tratament rămân între tine și medicul tău (urgențe: 112). Datele stau doar pe telefonul tău.</p>
-    <p class="muted" style="margin-top:8px">Poți reciti oricând aceste detalii la <b>Mai mult → Despre</b>.</p>
+    <p class="muted" style="margin-top:8px">Poți reciti oricând aceste detalii la <b>Mai mult → Ce este (și ce nu este) Nivelo</b>.</p>
     <button class="btn btn-p" onclick="acceptConsent()">Am înțeles, să începem</button>`;
 }
 function acceptConsent(){
@@ -7745,7 +7745,7 @@ function okSettings(first){
        n-ar apărea îngroșate, și nu are cum să pornească turul după închidere. */
     openSheet2(`<div style="font-size:calc(34px*var(--fs)); text-align:center; margin-bottom:6px">✅</div>
       <h3 style="text-align:center">Gata, ești configurat</h3>
-      <p>Tot ce ai bifat acum poți schimba oricând din <b>Mai mult → Setări</b>, unde sunt trei rânduri:</p>
+      <p>Tot ce ai bifat acum poți schimba oricând din <b>Mai mult</b>, unde sunt trei rânduri:</p>
       <p style="margin-top:8px"><b>Profil & ținte</b> · numele, țintele și insulinele<br>
       <b>Afișare & text</b> · tema și mărimea literelor<br>
       <b>Ce notezi</b> · funcțiile pe care le porți sau le oprești</p>
@@ -7773,7 +7773,7 @@ let TOUR=0;
 const TOUR_STEPS=[
   {ic:'☀️', t:'Notează în câteva atingeri', d:'Pe pagina <b>Azi</b>, cele patru butoane mari (Glicemie, Masă, Insulină, Altele) îți adaugă o intrare în câteva secunde. Ziua se construiește singură, în ordine.'},
   {ic:'📈', t:'Vezi-ți tendințele', d:'La <b>Statistici</b> ai media, HbA1c estimat, timpul în țintă și dozele tipice. La <b>Istoric</b> cauți orice ai notat vreodată: un aliment, o zi, o situație.'},
-  {ic:'🛟', t:'Fă backup regulat', d:'Datele tale stau <b>doar pe acest telefon</b>. Din <b>Mai mult → Backup</b> salvezi un fișier (de exemplu în Google Drive); e plasa ta de siguranță dacă schimbi telefonul sau ștergi aplicația.<br><br>Ca să nu uiți, aplicația îți arată mereu, sub cronologia zilei, cât timp a trecut de la ultimul backup:',
+  {ic:'🛟', t:'Fă backup regulat', d:'Datele tale stau <b>doar pe acest telefon</b>. Din <b>Mai mult → Backup automat</b> pornești copiile care se fac singure, iar din <b>Mai mult → Backup acum</b> salvezi una pe loc, de exemplu în Google Drive. E plasa ta de siguranță dacă schimbi telefonul sau ștergi aplicația.<br><br>Sub cronologia zilei vezi mereu cât de vechi e ultimul backup făcut de tine:',
    extra:`<div style="margin:10px 0 2px; font-size:calc(13.5px*var(--fs)); line-height:1.9">
      <div><i style="display:inline-block;width:9px;height:9px;border-radius:9px;background:var(--ok);margin-right:8px"></i>sub o săptămână, ești acoperit</div>
      <div><i style="display:inline-block;width:9px;height:9px;border-radius:9px;background:var(--high);margin-right:8px"></i>o săptămână, apare și un mesaj sus</div>
@@ -7969,6 +7969,7 @@ async function sendFeedback(ctx){
    face din cod — nicio aplicație web nu se poate dezinstala singură — deci tot ce
    putem face e să explicăm pașii la locul potrivit și să punem backupul înaintea lor. */
 function shReinstall(){
+  if(NATIV){ shAlert('În aplicația Android iconița și scurtăturile vin cu APK-ul: instalezi APK-ul nou peste cel vechi. <b>Nu dezinstala</b>, pentru că jurnalul s-ar șterge odată cu aplicația.', {ic:'⚠️', title:'Nu e nevoie de reinstalare'}); return; }
   openSheet(`${antetInfo('update', 'Scurtăturile sau iconița nu s-au schimbat')}
     <p>Telefonul citește numele, iconița și scurtăturile <b>o singură dată, la instalare</b>, și le păstrează așa. Codul aplicației se actualizează singur, dar configurarea asta nu: de aceea butonul „Adu versiunea nouă" nu ajută aici.</p>
     <p style="margin-top:10px"><b>Ultima schimbare de configurare:</b> ${MANIFEST_VER}. Dacă ai instalat aplicația înainte de data asta, o reinstalare îți aduce scurtăturile și iconițele actuale.</p>
@@ -8201,7 +8202,7 @@ function shPromises(){
     <div class="card" style="border-left:3px solid var(--ok); padding:12px 14px">
       <p style="margin:0 0 6px"><b>Ce îți promit:</b></p>
       <ul class="lista da">
-        <li><b>Datele tale rămân pe telefonul tău.</b> Nu se trimit nicăieri, nu se colectează, nu se vând. Nu există server la mijloc.</li>
+        <li><b>Datele tale rămân la tine.</b> Nu ajung la mine, nu se colectează, nu se vând. Nu există server la mijloc. Pleacă de pe telefon doar dacă vrei tu: un fișier trimis de tine sau copia din Google Drive-ul tău, dacă o pornești.</li>
         <li><b>Fără abonament, fără reclame, fără paywall.</b> Aplicația e gratuită, integral, și va rămâne așa pentru uz personal.</li>
         <li><b>Fără cont.</b> Nu îți cer nume real, e-mail sau parolă. Deschizi și folosești.</li>
         <li><b>Fără urmărire.</b> Nu știu cine ești, nu știu că exiști, nu am cum să știu.</li>
@@ -8216,9 +8217,9 @@ function shPromises(){
       <ul class="lista nu">
         <li><b>Nu îți spun ce doze să faci.</b> Aplicația nu recomandă și nu sugerează niciodată doze de insulină. Deciziile de tratament sunt între tine și medic.</li>
         <li><b>Nu înlocuiește glucometrul, senzorul, analizele sau medicul.</b> E un jurnal, nu un dispozitiv medical.</li>
-        <li><b>Nu îți garantez memento-uri fiabile.</b> Bannerul de backup e cel mai apropiat de un memento; alarme reale nu am încă.</li>
-        <li><b>Nu îți sincronizez datele între telefoane.</b> Muți backupul manual când schimbi telefonul.</li>
-        <li><b>Nu îți traduc încă interfața.</b> Momentan doar în română.</li>
+        <li><b>Nu îți garantez memento-uri fiabile.</b> Aplicația nu te anunță când e închisă. Rândul despre bazala de aseară și cel despre backup apar doar când o deschizi.</li>
+        <li><b>Nu îți sincronizez datele între telefoane.</b> Fiecare telefon are jurnalul lui. Când schimbi telefonul, muți jurnalul cu un backup.</li>
+        <li><b>Nu îți traduc interfața.</b> E doar în română.</li>
         <li><b>Nu am o companie în spate.</b> Sunt un singur om care lucrează la asta în timpul lui. Dacă mi se întâmplă ceva, codul rămâne public.</li>
       </ul>
     </div>
@@ -8235,11 +8236,12 @@ function shGuide(){
 
     <div class="card ghid" style="--gc:#E3A12F"><h2>${ghidIco('today')}<span>1 · Azi</span> <span class="tag">aici stai 90% din timp</span></h2>
       <p style="margin:8px 0 0">Inima aplicației: ziua în curs.</p>
-      <p style="margin:8px 0 0">Sus, cadranul cu ultima ta glicemie, colorat după încadrarea în țintă: verde dacă e bine, galben dacă e sus, roșu dacă e jos. Sub el, șase cifre despre ziua în curs: media, cât din măsurători au fost în țintă, carbohidrații, insulina rapidă și bazală, și cât timp a trecut de la ultima rapidă. Apoi graficul zilei pe 24 h.</p>
-      <p style="margin:8px 0 0">Mai jos, patru butoane mari pentru adăugat rapid: <b>Glicemie</b>, <b>Masă</b>, <b>Insulină</b> și <b>Altele</b> (notă, activitate, greutate, analiza HbA1c de la laborator, iar dacă ai pornit funcția, ciclul menstrual). Fiecare fereastră are culoarea butonului ei și se închide trăgând-o în jos cu degetul, din orice punct al ei. Dimineața, în cardul de sus apare un rând despre noaptea trecută; îl atingi și vezi graficul nopții.</p>
+      <p style="margin:8px 0 0">Sus, cadranul cu ultima ta glicemie, colorat după încadrarea în țintă: verde dacă e bine, galben dacă e sus, portocaliu-închis peste 250, roșu dacă e jos. Starea scrie și în cuvinte. Fundalul e un cer care urmează ora: răsărit, zi, apus, noapte. Sub el, șase cifre despre ziua în curs: media, cât din măsurători au fost în țintă, carbohidrații, insulina rapidă și bazală, și cât timp a trecut de la ultima rapidă. Apoi graficul zilei pe 24 h, umplut ca apa până la linia glicemiei.</p>
+      <p style="margin:8px 0 0">Mai jos, patru butoane mari pentru adăugat rapid: <b>Glicemie</b>, <b>Masă</b>, <b>Insulină</b> și <b>Altele</b> (notă, activitate, greutate, analiza HbA1c de la laborator, iar dacă ai pornit funcția, ciclul menstrual). Fiecare fereastră are culoarea butonului ei și se închide trăgând-o în jos cu degetul, din orice punct al ei. Dimineața, în cardul de sus apare un rând despre noaptea trecută; îl atingi și vezi graficul nopții. Dacă seara îți faci de obicei bazala și aseară nu e notată, apare și un rând care te întreabă de ea.</p>
+      <p style="margin:8px 0 0">O masă o poți nota și <b>înainte</b> să mănânci, cu <b>+10</b>, <b>+15</b> sau <b>+20 min</b>. Dacă închizi fereastra înainte să salvezi, masa începută te așteaptă la <b>Masă</b>.</p>
       <p style="margin:8px 0 0">Pe cardul unei mese vezi ce a făcut masa: glicemia dinainte, cea de după aproximativ 2 ore și diferența, când ai măsurat ambele.</p>
       <p style="margin:8px 0 0">Un card din cronologie îl tragi spre stânga ca să-l ștergi (cu confirmare) sau spre dreapta ca să-l modifici.</p>
-      <p style="margin:8px 0 0">Dacă ai pus Nivelo pe ecranul principal și ești pe <b>Android</b>, ține apăsat pe iconiță: apar trei scurtături care deschid aplicația direct la <b>Glicemie</b>, <b>Masă</b> sau <b>Insulină</b>. Pe iPhone scurtăturile nu apar, dar cele patru butoane mari de pe <b>Azi</b> fac același lucru.</p>
+      <p style="margin:8px 0 0">Pe <b>Android</b>, ține apăsat pe iconița Nivelo: apar trei scurtături care deschid aplicația direct la <b>Glicemie</b>, <b>Masă</b> sau <b>Insulină</b>. Pe iPhone scurtăturile nu apar, dar cele patru butoane mari de pe <b>Azi</b> fac același lucru.</p>
       <p style="margin:8px 0 0">Tot ce introduci apare dedesubt, în ordine cronologică, grupat pe momentele zilei. Pe marginea din stânga curge linia glicemiei: fiecare glicemie e un punct la dreptul cardului ei, mai la dreapta înseamnă mai sus, iar banda deschisă e ținta ta. Semnele mici de pe linie sunt mesele și insulina.</p>
       <p style="margin:8px 0 0">Poți trage cu degetul pe graficul zilei: vezi valoarea și ora fiecărei măsurători și ce ai mâncat sau ce insulină ai făcut în jurul ei. Inelul din jurul ultimei glicemii se estompează cu timpul, ca să se vadă că valoarea nu mai e de acum.</p>
     </div>
@@ -8253,7 +8255,7 @@ function shGuide(){
 
     <div class="card ghid" style="--gc:#D2584B"><h2>${ghidIco('foods')}<span>3 · Alimente</span></h2>
       <p style="margin:8px 0 0">Biblioteca ta de alimente.</p>
-      <p style="margin:8px 0 0">Fiecare aliment are carbohidrații lui, ca la masă să-l alegi dintr-o atingere, în loc să-l scrii. Aplicația vine cu vreo 30 de alimente comune; le adaugi pe ale tale cu „+ Aliment nou".</p>
+      <p style="margin:8px 0 0">Fiecare aliment are carbohidrații lui, ca la masă să-l alegi dintr-o atingere, în loc să-l scrii. Aplicația vine cu 15 alimente de pornire; le adaugi pe ale tale cu „+ Aliment nou".</p>
       <p style="margin:8px 0 0">Cele marcate cu stea apar primele când adaugi o masă.</p>
       <p style="margin:8px 0 0">Pentru ce gătești acasă, ciorbă, sarmale, tocăniță, folosești „+ Mâncare gătită": pui ingredientele cu carbohidrați, cântărești oala, iar aplicația calculează câți carbohidrați are mâncarea la 100 g. O rețetă se poate trimite și pe telefonul celuilalt, ca să nu o scrieți de două ori.</p>
       <p style="margin:8px 0 0">Orice aliment sau rețetă se poate trimite pe telefonul celuilalt: îl deschizi și apeși <b>Trimite pe alt telefon</b>, iar celălalt scanează codul QR cu camera.</p>
@@ -8262,7 +8264,7 @@ function shGuide(){
     <div class="card ghid" style="--gc:#3E9E6B"><h2>${ghidIco('stats')}<span>4 · Statistici</span></h2>
       <p style="margin:8px 0 0">Imaginea de ansamblu.</p>
       <p style="margin:8px 0 0">Sus stă <b>Ziua ta tipică</b>: toate zilele din perioadă puse una peste alta, pe ore, ca să vezi dintr-o privire în ce parte a zilei ești de obicei sus sau jos. La 7 zile, în locul ei vezi fiecare glicemie pe ora ei: o săptămână are prea puține măsurători pentru o zi tipică. Explicațiile lungi de sub cifre sunt strânse sub „Ce înseamnă?".</p>
-      <p style="margin:8px 0 0">Alegi perioada sus (7, 30 sau 90 de zile) și vezi: media glicemică, HbA1c estimat, variabilitatea (cât de mult oscilează glicemia în jurul mediei), timpul în țintă, mediile pe momentele zilei, dozele tipice de insulină. Pentru discuția cu medicul, mai jos apar ICR și ISF observate. Perioada are mereu toate zilele alese: dimineața, până la prima glicemie, înseamnă zilele încheiate, până ieri.</p><p style="margin:8px 0 0">Bara timpului în țintă arată separat hipoglicemiile ușoare de cele sub <b>54</b>, iar sub ea, cardul <b>Hipoglicemii</b> îți spune câte episoade ai avut, câte noaptea și care a fost cea mai mică valoare.</p>
+      <p style="margin:8px 0 0">Alegi perioada sus (7, 30 sau 90 de zile) și vezi: media glicemică, HbA1c estimat, variabilitatea (cât de mult oscilează glicemia în jurul mediei), timpul în țintă, mediile pe momentele zilei, dozele tipice de insulină. Pentru discuția cu medicul, mai jos apar ICR și ISF observate. Perioada are mereu toate zilele alese: dimineața, până la prima glicemie, înseamnă zilele încheiate, până ieri.</p><p style="margin:8px 0 0">Bara timpului în țintă are cinci benzi: sub <b>54</b>, sub ținta ta, în țintă, până la <b>250</b> și peste 250. Sub ea, cardul <b>Hipoglicemii</b> îți spune câte episoade ai avut, câte noaptea și care a fost cea mai mică valoare.</p>
       <p style="margin:8px 0 0">Dacă îți notezi analizele <b>HbA1c</b> de la laborator, le vezi tot aici, fiecare alături de estimarea din jurnal pentru cele 90 de zile dinaintea ei.</p>
       <p style="margin:8px 0 0">La <b>Cât de solide sunt cifrele</b>, „Când măsori" arată cum îți sunt împărțite măsurătorile pe ore. Iar dacă vrei să verifici că cifrele sunt calculate corect: <b>Mai mult → Diagnostic tehnic → Verifică cifrele din Statistici</b>.</p>
       <p style="margin:8px 0 0">Dacă notezi și ciclul menstrual, tot aici apare o comparație între zilele de ciclu și restul: media glicemică, timpul în țintă și insulina rapidă pe zi.</p><p style="margin:8px 0 0">Toate sunt rezumate descriptive din datele tale, orientative, nu recomandări.</p>
@@ -8270,14 +8272,15 @@ function shGuide(){
 
     <div class="card ghid" style="--gc:#6B7A85"><h2>${ghidIco('more')}<span>5 · Mai mult</span></h2>
       <p style="margin:8px 0 0">Tot ce ține de date și setări.</p>
-      <p style="margin:8px 0 0">Aici faci <b>Backup acum</b> (important!) și export Excel sau CSV. Tot de aici generezi raportul pentru doctor și îl salvezi ca PDF, sau pui la loc un backup cu <b>Import</b>.</p>
+      <p style="margin:8px 0 0">La <b>Backup automat</b> pornești o singură dată copiile care se fac apoi singure: într-un dosar de pe telefon și, în aplicația Android, în Google Drive. <b>Backup acum</b> face o copie pe loc, iar <b>Import</b> pune una înapoi.</p>
+      <p style="margin:8px 0 0">Tot de aici scoți raportul pentru doctor, pe care îl salvezi ca PDF, și exportul Excel sau CSV.</p>
       <p style="margin:8px 0 0">Setările sunt tot aici: numele tău, țintele de glicemie, insulinele tale, tema, mărimea textului și dacă notezi sau nu ciclul menstrual.</p>
       <p style="margin:8px 0 0">Dacă te blochezi, la <b>Întrebări frecvente</b> găsești răspunsuri scurte la întrebările care apar des, iar cu <b>Trimite feedback</b> îmi scrii direct. Plus secțiunile Despre, Promisiuni, Confidențialitate și Diagnostic tehnic.</p>
     </div>
 
     <div class="card ghidtrei">
       <b style="display:block; margin-bottom:10px">3 lucruri de reținut</b>
-      <p class="trei"><span class="nr num">1</span><span><b>Fă-ți backup din când în când.</b> Datele stau doar pe telefonul tău, iar backupul e plasa de siguranță dacă schimbi telefonul.</span></p>
+      <p class="trei"><span class="nr num">1</span><span><b>Pornește backupul automat.</b> Datele stau pe telefonul tău, iar o copie în afara lui e singura care te ajută dacă îl pierzi. Dacă nu ai Drive pornit, fă un <b>Backup acum</b> pe săptămână.</span></p>
       <p class="trei"><span class="nr num">2</span><span><b>Adaugă întâi alimentele pe care le mănânci des.</b> După aceea, logarea meselor devine foarte rapidă.</span></p>
       <p class="trei"><span class="nr num">3</span><span><b>E un jurnal, nu un dispozitiv medical.</b> Nu-ți spune ce doze să faci; deciziile de tratament rămân între tine și medic.</span></p>
     </div>
@@ -8315,22 +8318,22 @@ function shHelp(){
     ${qa('Pot nota mai repede, direct de pe ecranul principal?',
       '<p>Da, pe <b>Android</b>. Ține apăsat pe iconița Nivelo de pe ecranul principal și apar trei scurtături: <b>Adaugă glicemie</b>, <b>Adaugă masă</b> și <b>Adaugă insulină</b>. Atingi una și aplicația se deschide direct în fereastra potrivită.</p>'+
       '<p>Pe <b>iPhone</b> scurtăturile nu apar, dar cele patru butoane mari de pe <b>Azi</b> fac același lucru.</p>'+
-      '<p>Dacă tocmai ai actualizat și nu apar încă, sau dacă toate trei arată cu aceeași imagine, telefonul încă folosește configurarea reținută la instalare. Se rezolvă printr-o reinstalare, după un backup. Pașii sunt în <b>Mai mult → Diagnostic tehnic → „Scurtăturile sau iconița nu s-au schimbat?"</b>.</p>')}
+      (NATIV?'':'<p>Dacă tocmai ai actualizat și nu apar încă, sau dacă toate trei arată cu aceeași imagine, telefonul încă folosește configurarea reținută la instalare. Se rezolvă printr-o reinstalare, după un backup. Pașii sunt în <b>Mai mult → Diagnostic tehnic → „Scurtăturile sau iconița nu s-au schimbat?"</b>.</p>'))}
     ${qa('Am notat greșit. Cum corectez?',
       '<p>Atinge intrarea, fie pe <b>Azi</b>, fie în <b>Istoric</b>. Se deschide aceeași fereastră în care ai adăugat-o, cu titlul „Modifică…" și cu toate valorile completate.</p>'+
       '<p>Schimbi ce vrei și apeși <b>Salvează</b>. Din aceeași fereastră poți și șterge intrarea.</p>')}
     ${qa('Cum schimb ora sau data unei intrări?',
-      '<p>În orice fereastră de adăugare sau modificare, jos, sunt două câmpuri: <b>Data</b> și <b>Ora</b>. Le poți schimba oricând, înainte de a salva.</p>'+
+      '<p>În orice fereastră de notare, sub <b>Când</b>, apeși <b>Altă oră</b>: apar câmpurile de dată și oră. La o intrare veche ele sunt deja la vedere.</p>'+
       '<p>De aceea poți nota liniștit și mai târziu ceva ce s-a întâmplat dimineață: pui ora reală, iar intrarea se așază singură la locul ei în cronologie.</p>')}
     ${qa('Cum marchez ciclul menstrual?',
-      '<p>Întâi pornește funcția din <b>Mai mult → Profil și ținte</b>, la întrebarea „Urmărești și ciclul menstrual?". Cât timp e pe „Nu", nu apare nicăieri nimic.</p>'+
-      '<p>După aceea, în <b>Altele</b> găsești tipul <b>Ciclu</b>, cu două variante: <b>A început</b> și <b>S-a terminat</b>. Dacă notezi mai târziu, schimbi data din câmpul de jos, ca la orice altă intrare.</p>'+
+      '<p>Întâi pornește funcția din <b>Mai mult → Ce notezi</b>. Cât timp e oprită, nu apare nicăieri nimic.</p>'+
+      '<p>După aceea, în <b>Altele</b> găsești tipul <b>Ciclu</b>, cu două variante: <b>A început</b> și <b>S-a terminat</b>. Dacă notezi mai târziu, schimbi data cu <b>Altă oră</b>, ca la orice altă intrare.</p>'+
       '<p>Notează și sfârșitul, nu doar începutul. Fără el aplicația nu știe cât a ținut, așa că perioada aceea nu intră în medii, ca să nu strice cifrele.</p>'+
       '<p><b>Se socotesc zile întregi.</b> Ziua în care ai marcat începutul intră complet, inclusiv dimineața ei, și la fel ziua în care ai marcat sfârșitul. Ora la care ai apăsat nu contează: nimeni nu notează minutul exact, iar efectul asupra glicemiei oricum nu apare și dispare la fix.</p>'+
       '<p>Comparația apare de la <b>cinci măsurători</b> în zilele de menstruație, în perioada aleasă sus în Statistici. Sub atât, diferența ar fi mai mult întâmplare decât tipar, așa că preferăm să nu arătăm nimic.</p>'+
       '<p>În <b>Statistici</b> și în raportul pentru medic apare apoi o comparație între zilele de menstruație și restul: media glicemică, timpul în țintă și insulina rapidă pe zi. Sensibilitatea la insulină se schimbă des pe parcursul ciclului, iar medicul vede astfel dacă la tine se întâmplă asta.</p>')}
     ${qa('Cum notez ceva pentru o zi trecută?',
-      '<p>Tot din câmpul <b>Data</b>: alegi ziua respectivă. Intrarea apare în <b>Istoric</b>, la ziua aleasă, nu pe Azi.</p>'+
+      '<p>Sub <b>Când</b> apeși <b>Altă oră</b> și alegi ziua respectivă. Intrarea apare în <b>Istoric</b>, la ziua aleasă, nu pe Azi.</p>'+
       '<p>Util când completezi câteva zile dintr-o dată sau când muți notări de pe hârtie.</p>')}
     ${qa('Am șters din greșeală. Se poate recupera?',
       '<p>Da. Imediat după ștergere apare jos o bară cu <b>Anulează</b>. Oferta rămâne valabilă <b>10 minute</b>, chiar dacă bara dispare din ochi: o găsești din nou dacă redeschizi aplicația în acest timp.</p>'+
@@ -8338,6 +8341,11 @@ function shHelp(){
     ${qa('Cum șterg o zi întreagă?',
       '<p><b>Mai mult → Șterge o zi din jurnal</b>, apoi alegi data. Se șterg toate intrările din ziua respectivă, cu confirmare care îți spune câte sunt.</p>'+
       '<p>Se poate anula, ca orice ștergere.</p>')}
+    ${qa('Ce e rândul „Bazala de aseară nu e notată"?',
+      '<p>Apare dimineața, pe <b>Azi</b>, doar dacă de obicei îți notezi bazala seara, iar cea de aseară lipsește. Apeși <b>Răspunde</b> și alegi: o notezi acum, la ora ei, sau <b>N-am făcut-o</b>, și rămâne scris că a lipsit.</p>'+
+      '<p>Aplicația doar întreabă ce s-a întâmplat. Nu îți spune ce să faci cu o doză uitată; pentru asta e medicul.</p>')}
+    ${qa('De ce m-a întrebat dacă doza e corectă?',
+      '<p>Pentru că e mult diferită de ce notezi tu de obicei la aceeași insulină, deci poate fi o greșeală de tastare. Compară doar cu jurnalul de pe telefonul tău, din ultimele 90 de zile. Dacă e corectă, confirmi și se salvează ca oricare alta.</p>')}
 
     ${qa('Cum ajung la o zi de acum câteva luni?',
       '<p>În Istoric, sub filtre, ai câmpul <b>Sari la</b>. Alegi o dată și lista începe direct de la ziua aceea, în loc să derulezi până acolo. Zilele mai noi rămân în jurnal; apeși <b>Înapoi la zi</b> ca să le vezi din nou.</p>'+
@@ -8349,6 +8357,11 @@ function shHelp(){
     ${qa('Cum notez o masă?',
       '<p>Apeși <b>Masă</b>, apoi scrii 2-3 litere din numele alimentului și îl alegi din listă. Alimentele marcate cu stea apar direct la <b>Rapide</b>, fără căutare.</p>'+
       '<p>Pentru alimentele măsurate la 100 g, completezi gramele; aplicația calculează singură carbohidrații. Poți pune mai multe alimente în aceeași masă.</p>')}
+    ${qa('Pot nota masa înainte să mănânc?',
+      '<p>Da. Sub <b>Când</b> ai <b>+10</b>, <b>+15</b> și <b>+20 min</b>, iar cu <b>Altă oră</b> poți merge până la 3 ore înainte. Pe card vezi cât mai e până la masă.</p>'+
+      '<p>Doar mesele pot avea o oră din viitor. Glicemia și insulina se notează la ora la care s-au întâmplat.</p>')}
+    ${qa('Am închis fereastra înainte să salvez masa. S-a pierdut?',
+      '<p>Nu. Apeși din nou <b>Masă</b> și o găsești cum ai lăsat-o. Te așteaptă cel mult 12 ore. Dacă nu o mai vrei, apeși <b>Începe alta</b>.</p>')}
     ${qa('Cum adaug un aliment nou?',
       '<p><b>Alimente → + Aliment nou</b>. Îi dai un nume, alegi cum îl măsori și scrii carbohidrații.</p>'+
       '<p>Bifează <b>★ Favorit</b> pentru alimentele pe care le mănânci des: apar primele când adaugi o masă.</p>')}
@@ -8371,6 +8384,7 @@ function shHelp(){
     ${qa('De ce mi-au fost adunate două mese într-una?',
       '<p>Nu au fost unite: rămân intrări separate. Dacă două mese sunt notate la mai puțin de <b>45 de minute</b> una de alta, aplicația arată dedesubt și un <b>total</b>, pentru că de obicei e vorba de aceeași masă notată în doi pași.</p>')}
 
+    <div class="qagroup">Ecranele și gesturile</div>
     ${qa('Ce e linia colorată din stânga cronologiei?',
       '<p>E glicemia zilei, desenată ca un râu pe lângă carduri. Fiecare punct e o glicemie, așezat la dreptul cardului ei: cu cât e mai la dreapta, cu atât valoarea e mai mare. Banda deschisă e ținta ta, iar culoarea liniei se schimbă după valoare, ca în restul aplicației.</p>'+
       '<p>Semnele mici de pe linie sunt mesele (portocaliu) și insulina (albastru), ca să vezi ce s-a întâmplat înainte de o urcare sau de o scădere. Distanța dintre puncte urmează cardurile, nu orele; pentru ore e graficul zilei de sus. Apare la <b>Tot</b> și la <b>Glicemie</b>, nu și la celelalte filtre sau la căutare.</p>')}
@@ -8403,6 +8417,10 @@ function shHelp(){
       '<p>Sunt doar cifrele tale, puse una lângă alta. Insulina, mișcarea sau orice altceva din jurul mesei contează și ele.</p>')}
     ${qa('De ce se estompează inelul din jurul ultimei glicemii?',
       '<p>Ca să se vadă cât de veche e valoarea. Inelul e plin cât timp măsurătoarea are sub o jumătate de oră și se stinge treptat până la 4 ore. Cifra rămâne la fel de clară; sub ea scrie ora și de cât timp e, de exemplu „20:48, acum 1 h 40 min".</p>')}
+    ${qa('De ce se schimbă cerul de pe Azi?',
+      '<p>Urmează ora: răsărit, zi, apus și noapte. E doar decor și nu spune nimic despre glicemie. Despre glicemie vorbesc culoarea inelului, cuvântul de lângă valoare și apa din grafic.</p>')}
+    ${qa('Ce arată apa din graficul zilei?',
+      '<p>Suprafața ei e linia glicemiei tale, iar culoarea e cea a intervalului: în țintă, sus sau jos. Se oprește la ultima măsurătoare. Când plimbi degetul pe grafic, valul urmează măsurătorile.</p>')}
 
     <div class="qagroup">Cifre și raportul pentru medic</div>
     ${qa('Cum verific că cifrele din Statistici sunt calculate corect?',
@@ -8437,28 +8455,42 @@ function shHelp(){
 
     <div class="qagroup">Date și siguranță</div>
     ${qa('Cum mut jurnalul pe alt telefon?',
-      '<p>Pe telefonul vechi: <b>Mai mult → Backup acum</b> și salvezi fișierul unde ajungi de pe celălalt telefon (de exemplu Drive).</p>'+
-      '<p>Pe telefonul nou: instalezi aplicația, apoi <b>Mai mult → Import</b> și alegi fișierul salvat. Importul verifică fișierul înainte de a atinge datele existente și se poate anula.</p>')}
+      '<p>Pe telefonul vechi: <b>Mai mult → Backup acum</b> și salvezi fișierul unde ajungi de pe celălalt telefon, de exemplu în Drive. Dacă ai pornit copia în Google Drive, fișierul e deja acolo și se numește <b>Nivelo_Drive_</b> urmat de numele tău.</p>'+
+      '<p>Pe telefonul nou: instalezi aplicația, apoi <b>Mai mult → Import</b> și alegi fișierul. Importul verifică fișierul înainte de a atinge datele existente și se poate anula.</p>'+
+      '<p><b>Întâi importul, abia apoi copia automată.</b> Dacă pornești Drive cu jurnalul încă gol și alegi fișierul vechi, aplicația se oprește și te întreabă, ca să nu scrie peste copia bună.</p>')}
     ${qa('Cât de des să fac backup?',
-      '<p>Săptămânal e suficient. Aplicația îți amintește singură dacă a trecut prea mult timp (<b>Mai mult → Backup acum</b>), iar pe Azi vezi mereu cât de vechi e ultimul backup.</p>'+
-      '<p>Datele stau doar pe telefonul tău, deci backupul e singura plasă de siguranță dacă pierzi telefonul.</p>')}
+      '<p>Cu <b>Backup automat</b> pornit, copiile se fac singure când deschizi aplicația, cel mult o dată pe zi în Drive. Fără o copie în Drive, fă un <b>Backup acum</b> pe săptămână și salvează-l în afara telefonului; aplicația îți amintește.</p>'+
+      '<p>Contează unde stă copia. Cele din aplicație te apără de o greșeală, cele din dosarul de pe telefon și de dezinstalare, dar numai cele din afara telefonului te ajută dacă îl pierzi.</p>')}
+    ${qa('Cum pornesc backupul automat într-un dosar?',
+      '<p><b>Mai mult → Backup automat → Alege dosarul</b>. Fă unul nou, de exemplu „Nivelo", în Documente. Aplicația scrie acolo câte un fișier pe zi și păstrează ultimele 14 zile, apoi câte unul pe săptămână, pe lună și pe an.</p>'+
+      (NATIV?'':'<p>Chrome uită permisiunea când închizi aplicația complet, așa că o dată pe zi e nevoie de o atingere pe <b>Azi</b>. În aplicația Android permisiunea rămâne.</p>'))}
+    ${qa('Cum pornesc copia automată în Google Drive?',
+      '<p>Merge în aplicația Android, nu și în Chrome. <b>Mai mult → Backup automat → Pornește copia în Drive</b>. În fereastra care se deschide apeși pe cele trei linii din stânga sus, alegi Drive, apoi <b>Salvează</b>.</p>'+
+      '<p>De atunci aplicația rescrie singură același fișier, cel mult o dată pe zi, când o deschizi și ai ceva nou notat. După fiecare scriere îl recitește, ca să fie sigură că e întreg. Dacă jurnalul de pe telefon are mult mai puține intrări decât copia, nu scrie peste ea fără să te întrebe.</p>'+
+      '<p>Trimiterea pe internet o face aplicația Google Drive. Nu muta și nu șterge fișierul de acolo. Din când în când, uită-te în Drive dacă data lui e recentă.</p>')}
+    ${qa('Pot dezinstala aplicația fără să pierd jurnalul?',
+      (NATIV?'<p><b>Nu, dacă nu ai o copie în afara ei.</b> Jurnalul stă în aplicație și se șterge odată cu ea, la fel și copiile din aplicație. Rămân fișierele din dosarul ales de tine, cel din Google Drive și backupurile salvate de tine.</p><p>Pentru o versiune nouă nu dezinstala niciodată: APK-ul nou se instalează peste cel vechi și jurnalul rămâne.</p>':'<p>Fă întâi un <b>Backup acum</b>. În mod obișnuit jurnalul stă în Chrome și rămâne după dezinstalare, dar dacă ștergi și datele Chrome, dispare. Rămân doar fișierele salvate în afara aplicației.</p>'))}
+    ${qa('Folosesc aplicația Android sau pe cea din Chrome?',
+      '<p><b>Mai mult → Diagnostic tehnic</b>. Dacă vezi rândul <b>Aplicația Android</b>, cu „fără Chrome" lângă versiune, e aplicația de sine stătătoare. Dacă rândul lipsește, Nivelo rulează prin Chrome.</p>'+
+      '<p>Pe același telefon, cele două au <b>jurnale separate</b>: ce notezi într-una nu apare în cealaltă. Folosește una singură și mută jurnalul cu un backup.</p>')}
     ${qa('Am pus din greșeală alt backup. Se poate da înapoi?',
       '<p>Da. Înainte de a înlocui jurnalul, aplicația pune deoparte o copie a celui de acum. Imediat după restaurare, în fereastra care confirmă apare butonul <b>„Nu era backupul potrivit, anulează"</b>: un tap și jurnalul dinainte revine întreg.</p>'+
       '<p>Dacă ai închis deja fereastra, copia nu se pierde. O găsești la <b>Mai mult → Confidențialitate → Datele mele pe acest telefon</b>, sub <b>„Jurnalul dinainte de ultima restaurare"</b>, cu butonul <b>Pune jurnalul acesta înapoi</b>.</p>'+
       '<p>Spre deosebire de anularea unei ștergeri, aceasta <b>nu expiră după 10 minute</b>. La o restaurare îți dai seama de obicei mult mai târziu, când cauți o zi și n-o găsești. Copia rămâne până o ștergi tu sau până la următoarea restaurare.</p>')}
     ${qa('Unde stau datele mele, exact?',
-      '<p>Doar pe acest telefon: jurnalul principal, o copie de siguranță, copiile automate pe zile (și fișierele din dosarul ales de tine, dacă ai pornit <b>Mai mult → Backup automat</b>) și, doar dacă a existat vreodată o avarie, datele puse deoparte atunci.</p>'+
-      '<p>Le poți vedea toate, cu dimensiunile lor, și le poți șterge: <b>Mai mult → Confidențialitate → Datele mele pe acest telefon</b>.</p>')}
+      '<p>Pe acest telefon: jurnalul principal, o copie de siguranță, copiile automate pe zile, fișierele din dosarul ales de tine (dacă ai pornit <b>Mai mult → Backup automat</b>) și, doar dacă a existat vreodată o avarie, datele puse deoparte atunci.</p>'+
+      '<p>În afara telefonului sunt doar fișierele trimise de tine și, dacă ai pornit-o, copia din Google Drive-ul tău.</p>'+
+      '<p>Pe cele de pe telefon le poți vedea și șterge: <b>Mai mult → Confidențialitate → Datele mele pe acest telefon</b>.</p>')}
 
     <div class="qagroup">Când nu merge ceva</div>
     ${qa('Am auzit că a apărut o versiune nouă, dar la mine nu se vede',
-      '<p><b>Mai mult → Adu versiunea nouă</b>. Șterge copia locală a aplicației și o ia din nou de pe internet, apoi Nivelo se redeschide singură.</p>'+
+      (NATIV?'<p><b>Mai mult → Adu versiunea nouă</b>. Aplicația caută, verifică fișierele și aplică versiunea nouă. Dacă o ai deja, îți spune.</p>':'<p><b>Mai mult → Adu versiunea nouă</b>. Șterge copia locală a aplicației și o ia din nou de pe internet, apoi Nivelo se redeschide singură.</p>')+
       '<p><b>Jurnalul tău nu se atinge.</b> Se înlocuiește doar codul aplicației; datele stau în altă parte și rămân acolo.</p>'+
-      '<p>Ai nevoie de conexiune la internet, altfel nu am de unde aduce versiunea nouă. De obicei actualizarea vine oricum singură, la a doua deschidere a aplicației; butonul e pentru când nu vrei să aștepți.</p>')}
+      '<p>Ai nevoie de conexiune la internet, altfel nu am de unde aduce versiunea nouă. De obicei actualizarea vine oricum singură; butonul e pentru când nu vrei să aștepți.</p>')}
     ${qa('Aplicația nu arată noutățile despre care am citit',
       '<p>Când apare o versiune nouă, jos se ivește o bară verde: <b>„O versiune nouă e gata"</b>, cu butonul <b>Aplică acum</b>. Nu trebuie să faci nimic: se aplică singură când ieși din aplicație, iar la întoarcere îți arată pe scurt ce s-a schimbat.</p>'+
       '<p>Dacă bara nu apare, închide complet aplicația și redeschide-o. Telefonul verifică singur, la fiecare pornire, dar poate dura un minut până vede versiunea nouă.</p>'+
-      '<p>Ca să fii sigur, deschide <b>Mai mult → Diagnostic tehnic</b>: rândurile <b>Versiune</b> și <b>Versiune în cache</b> trebuie să arate același număr. Dacă diferă, a rămas cod vechi și mai e nevoie de o redeschidere.</p>')}
+      (NATIV?'<p>Versiunea pe care o ai scrie jos, în <b>Mai mult</b>. Unele noutăți au nevoie și de un APK nou; atunci scrie asta în textul lor.</p>':'<p>Ca să fii sigur, deschide <b>Mai mult → Diagnostic tehnic</b>: rândurile <b>Versiune</b> și <b>Versiune în cache</b> trebuie să arate același număr. Dacă diferă, a rămas cod vechi și mai e nevoie de o redeschidere.</p>'))}
     ${qa('Ceva nu funcționează. Ce trimit ca să pot fi ajutat?',
       '<p>Deschide <b>Mai mult → Diagnostic tehnic</b> și apasă <b>Copiază raportul</b>: strânge într-un text starea instalării, versiunea și dispozitivul, fără nimic din datele tale.</p>'+
       '<p>Apoi <b>Suport → Trimite feedback</b> și lipește raportul în e-mail, cu o frază despre ce ai încercat să faci. Așa problema se găsește mult mai repede.</p>')}
@@ -8477,11 +8509,12 @@ async function shPolitica(){
 }
 function shPrivacy(){
   openSheet(`${antetInfo('privacy', 'Confidențialitate')}
-    <p>Toate datele tale (glicemii, mese, insulină, note) sunt stocate <b>exclusiv pe acest dispozitiv</b>, în memoria locală a aplicației.</p>
-    <p style="margin-top:10px">Nivelo <b>nu trimite nicio informație</b> către niciun server, autor sau terț. Nu există conturi, nu există urmărire, nu există publicitate. Funcționează complet offline.</p>
+    <p>Toate datele tale (glicemii, mese, insulină, note) stau <b>pe acest telefon</b>, în memoria locală a aplicației.</p>
+    <p style="margin-top:10px">Nivelo <b>nu trimite nicio informație</b> către autor sau către vreun server al ei. Nu există conturi, nu există urmărire, nu există publicitate. Funcționează complet offline.</p>
+    ${poateDrive()?`<p style="margin-top:10px"><b>Copia în Google Drive</b> ${driveInfo()?'e pornită de tine: jurnalul se scrie într-un fișier din Drive-ul tău':'e oprită. Dacă o pornești, jurnalul se scrie într-un fișier din Drive-ul tău'}, prin aplicația Google Drive. Nivelo vede doar fișierul acela, nu și restul Drive-ului, și nu îți cunoaște contul sau parola.</p>`:''}
     <p style="margin-top:10px">Ca să nu-ți pierzi jurnalul dacă memoria principală se strică, aplicația ține pe același telefon și <b>o a doua copie</b> a datelor. Nu pleacă nicăieri, dar e bine să știi că există: o poți vedea și șterge din <b>Datele mele pe acest telefon</b>. Mai ține și copii pe zile, iar dacă alegi un dosar, scrie și acolo câte un fișier; le vezi în <b>Mai mult → Backup automat</b>.</p>
     <p style="margin-top:10px">Backupurile (fișierele .json/.csv) și rapoartele pentru medic sunt generate local și partajate <b>doar de tine</b>, unde alegi tu (ex. Google Drive). Ai control complet asupra lor.</p>
-    <p style="margin-top:10px">${NATIV?'Jurnalul stă în spațiul propriu al aplicației Nivelo. Dacă dezinstalezi aplicația sau îi ștergi datele, informațiile se pierd':'Jurnalul stă în memoria Chrome de pe telefon. Dacă ștergi datele Chrome, informațiile se pierd'}, de aceea backupul periodic e recomandat.</p>
+    <p style="margin-top:10px">${NATIV?'Jurnalul stă în spațiul propriu al aplicației Nivelo. Dacă dezinstalezi aplicația sau îi ștergi datele, informațiile se pierd':'Jurnalul stă în memoria Chrome de pe telefon. Dacă ștergi datele Chrome, informațiile se pierd'}. Rămân doar copiile din afara ei: dosarul ales de tine, Google Drive și backupurile salvate de tine.</p>
     <p style="margin-top:10px"><a href="privacy.html" onclick="event.preventDefault();shPolitica()" style="color:var(--petrol);font-weight:700">Citește politica de confidențialitate completă →</a></p>
     <button class="btn btn-g" onclick="shLocalData()">Datele mele pe acest telefon</button>
     <button class="btn btn-g" onclick="closeSheet()">Închide</button>`);
@@ -8521,7 +8554,12 @@ async function shLocalData(){
       <button class="btn btn-g" style="margin-top:8px" onclick="undoRestore()">Pune jurnalul acesta înapoi</button>
       <button class="btn btn-g" onclick="wipePrev()">Șterge copia</button>
     </div>`:''}
-    <p class="muted" style="margin-top:10px">Nimic din ce e aici nu părăsește telefonul. Ca să ștergi absolut tot, ${NATIV?'dezinstalează aplicația sau șterge-i datele din setările telefonului. Fișierele din dosarul de backup rămân.':'șterge datele aplicației Nivelo din Chrome (Setări → Setările site-urilor); dezinstalarea singură poate să nu ajungă.'}</p>`;
+    <div class="card" style="padding:12px">
+      <b>Copiile automate</b>
+      <p class="muted" style="margin:3px 0 0">Copiile pe zile din aplicație${dosarInfo()?', dosarul „'+esc(dosarInfo().nume)+'”':''}${driveInfo()?' și fișierul din Google Drive':''}.</p>
+      <button class="btn btn-g" style="margin-top:8px" onclick="shCopii()">Vezi copiile</button>
+    </div>
+    <p class="muted" style="margin-top:10px">${driveInfo()?'În afară de copia din Google Drive, pornită de tine, nimic':'Nimic'} din ce e aici nu părăsește telefonul. Ca să ștergi absolut tot, ${NATIV?'dezinstalează aplicația sau șterge-i datele din setările telefonului. Fișierele din dosarul de backup și din Drive rămân; pe acelea le ștergi tu.':'șterge datele aplicației Nivelo din Chrome (Setări → Setările site-urilor); dezinstalarea singură poate să nu ajungă.'}</p>`;
 }
 function wipePrev(){
   shConfirm('Ștergi copia jurnalului dinainte de restaurare? După asta nu mai poți reveni la ea.',
@@ -8831,6 +8869,10 @@ function applyUpdate(){
    cu care omul a folosit ultima dată aplicația. La prima instalare nu se arată
    nimic: cine tocmai a intrat n-are ce compara. */
 const NOUTATI=[
+  {v:'v2.19.1', ce:[
+    'Ghidul rapid, Întrebările frecvente, Promisiunile și Confidențialitatea descriu din nou aplicația de acum: backup automat, Google Drive, aplicația Android, masa notată dinainte, bazala nenotată.',
+    'Corectat în texte: cum schimbi ora unei intrări, de unde pornești ciclul menstrual și ce se întâmplă la dezinstalare.'
+  ]},
   {v:'v2.19', ce:[
     'Copie automată în Google Drive: alegi o dată fișierul, iar aplicația îl ține la zi. Mai mult → Backup automat. Are nevoie de APK-ul nou.'
   ]},
