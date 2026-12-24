@@ -1,0 +1,11 @@
+{
+ "versiune": "v2.16.1",
+ "fisiere": {
+  "index.html": "aa6c42f097166306a727effb54d8568488c32f6a39313949397640b619c1888a",
+  "privacy.html": "bbc240d2addbbae2865b85d1339df4aa81b541994f50887717a8788bfd1751e9",
+  "manifest.webmanifest": "f2e37575da2bac03708d699c857236951c55463808eb9624eee673ddf6d8f7a6",
+  "icon2-192.png": "c6693f68ca2e1a61d9214dce5f122f979916da3c27571e3dea0e8802325fe34d",
+  "icon2-512.png": "9415379e0cf196911a4ccf1848d91e2b8862ee3e7aa63736e1bbf8466f246f4b",
+  "icon2-maskable-512.png": "08fcf42b9fa4b97ea87eeb43fae3b82162a1acbd4652be0cd1792197d6d3257b"
+ }
+}
